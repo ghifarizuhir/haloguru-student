@@ -11,7 +11,7 @@ vi.mock("../domains/coach.js", () => ({
 }));
 
 vi.mock("../infrastructure/ai.js", () => ({
-  createGeminiProvider: vi.fn().mockReturnValue({ chat: vi.fn() }),
+  createModel: vi.fn().mockReturnValue({ provider: "deepseek" }),
 }));
 
 vi.mock("../infrastructure/supabase.js", () => ({

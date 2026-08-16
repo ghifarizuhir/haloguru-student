@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { generateText } from "ai";
+import type { LanguageModel } from "ai";
 import { AppError } from "../infrastructure/errors.js";
-import type { AiProvider } from "../infrastructure/ai.js";
 
 export interface CoachContext {
   label: string;
@@ -42,7 +43,7 @@ export interface CoachReplyInput {
 
 /** Scoped coach reply — AI answers only from the bahan ajar context. */
 export async function coachReply(
-  provider: AiProvider,
+  model: LanguageModel,
   { pertanyaan, konteks, riwayat }: CoachReplyInput,
 ) {
   const riwayatText = (riwayat ?? [])
@@ -53,5 +54,18 @@ export async function coachReply(
   const prompt = `Konteks materi: ${konteks.label}\n\n${konteks.content}\n\n${
     riwayatText ? `Riwayat percakapan:\n${riwayatText}\n\n` : ""
   }Pertanyaan siswa: <<<${pertanyaan}>>>`;
-  return provider.chat({ system: SYSTEM_PROMPT, prompt });
+
+  const { text, usage } = await generateText({
+    model,
+    instructions: SYSTEM_PROMPT,
+    prompt,
+    temperature: 0.4,
+    maxOutputTokens: 1024,
+    maxRetries: 2,
+  });
+  const reply = text.trim();
+  if (!reply) {
+    throw new Error("AI mengembalikan jawaban kosong.");
+  }
+  return { reply, tokens: usage?.totalTokens ?? 0 };
 }

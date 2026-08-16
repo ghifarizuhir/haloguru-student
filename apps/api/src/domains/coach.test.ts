@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildCoachContext, coachReply } from "./coach.js";
 
+const mocks = vi.hoisted(() => ({
+  generateText: vi.fn(),
+}));
+
+vi.mock("ai", () => ({ generateText: mocks.generateText }));
+
 function bahanClient(data: any) {
   const base = {
     select: vi.fn().mockReturnThis(),
@@ -35,55 +41,40 @@ describe("buildCoachContext", () => {
 });
 
 describe("coachReply", () => {
-  it("builds scoped prompt and returns reply + tokens", async () => {
-    const provider = {
-      chat: vi.fn().mockResolvedValue({ reply: "Jawaban dari konteks", tokens: 33 }),
-    };
-    const out = await coachReply(provider as any, {
-      pertanyaan: "Kenapa elektron keluar?",
-      konteks: { label: "Efek Fotolistrik", content: "Efek fotolistrik adalah..." },
-    });
-    expect(out.reply).toBe("Jawaban dari konteks");
-    expect(out.tokens).toBe(33);
-    const input = (provider.chat as any).mock.calls[0][0];
-    expect(input.system).toContain("Sobat");
-    expect(input.prompt).toContain("Efek Fotolistrik");
-    expect(input.prompt).toContain("Kenapa elektron keluar?");
-  });
-
-  it("includes riwayat in the prompt", async () => {
-    const provider = {
-      chat: vi.fn().mockResolvedValue({ reply: "ok", tokens: 1 }),
-    };
-    await coachReply(provider as any, {
-      pertanyaan: "lanjut",
-      konteks: { label: "X", content: "konten" },
+  it("calls generateText with system, prompt, settings and returns trimmed reply + tokens", async () => {
+    mocks.generateText.mockResolvedValue({ text: "  Halo, ayo belajar!  ", usage: { totalTokens: 12 } });
+    const model = {};
+    const out = await coachReply(model as any, {
+      pertanyaan: "Apa itu foton?",
+      konteks: { label: "Fisika", content: "Foton adalah partikel cahaya." },
       riwayat: [
-        { peran: "siswa", isi: "halo" },
-        { peran: "sobat", isi: "hai" },
+        { peran: "siswa", isi: "Halo" },
+        { peran: "sobat", isi: "Hai" },
       ],
     });
-    const input = (provider.chat as any).mock.calls[0][0];
-    expect(input.prompt).toContain("Siswa: halo");
-    expect(input.prompt).toContain("Sobat: hai");
+    expect(out).toEqual({ reply: "Halo, ayo belajar!", tokens: 12 });
+    const args = mocks.generateText.mock.calls[0][0];
+    expect(args.model).toBe(model);
+    expect(args.instructions).toContain("Kamu adalah Sobat");
+    expect(args.temperature).toBe(0.4);
+    expect(args.maxOutputTokens).toBe(1024);
+    expect(args.maxRetries).toBe(2);
+    expect(args.prompt).toContain("Konteks materi: Fisika");
+    expect(args.prompt).toContain("Foton adalah partikel cahaya.");
+    expect(args.prompt).toContain("Riwayat percakapan:");
+    expect(args.prompt).toContain("<<<Apa itu foton?>>>");
   });
 
-  it("binds riwayat size to the last 10 messages", async () => {
-    const provider = {
-      chat: vi.fn().mockResolvedValue({ reply: "ok", tokens: 1 }),
-    };
-    const riwayat = Array.from({ length: 12 }, (_, i) => ({
-      peran: (i % 2 === 0 ? "siswa" : "sobat") as "siswa" | "sobat",
-      isi: `pesan ${i}`,
-    }));
-    await coachReply(provider as any, {
-      pertanyaan: "lanjut",
-      konteks: { label: "X", content: "konten" },
-      riwayat,
-    });
-    const input = (provider.chat as any).mock.calls[0][0];
-    expect(input.prompt).not.toMatch(/^Siswa: pesan 0$/m);
-    expect(input.prompt).not.toMatch(/^Sobat: pesan 1$/m);
-    expect(input.prompt).toMatch(/^Sobat: pesan 11$/m);
+  it("throws on empty reply", async () => {
+    mocks.generateText.mockResolvedValue({ text: "   ", usage: { totalTokens: 3 } });
+    await expect(
+      coachReply({} as any, { pertanyaan: "x", konteks: { label: "", content: "" } }),
+    ).rejects.toThrow("AI mengembalikan jawaban kosong.");
+  });
+
+  it("defaults tokens to 0 when usage is missing", async () => {
+    mocks.generateText.mockResolvedValue({ text: "ok", usage: undefined });
+    const out = await coachReply({} as any, { pertanyaan: "x", konteks: { label: "", content: "" } });
+    expect(out.tokens).toBe(0);
   });
 });

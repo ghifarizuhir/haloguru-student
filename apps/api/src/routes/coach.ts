@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../app.js";
 import { buildCoachContext, coachReply } from "../domains/coach.js";
-import { createGeminiProvider } from "../infrastructure/ai.js";
+import { createModel } from "../infrastructure/ai.js";
 import { coachMessageSchema } from "@haloguru-student/contracts";
 
 export const coachRoute = new Hono<AppEnv>();
@@ -48,12 +48,11 @@ coachRoute.post("/", async (c) => {
     prevTokens = Number(existing.token_terpakai ?? 0);
   }
 
-  const model = c.env.GEMINI_MODEL ?? "gemini-2.5-flash";
-  const provider = createGeminiProvider(c.env.GEMINI_API_KEY, model);
+  const model = createModel(c.env);
   let reply: string;
   let tokens: number;
   try {
-    const out = await coachReply(provider, {
+    const out = await coachReply(model, {
       pertanyaan,
       konteks: konteks ?? { label: "", content: "" },
       riwayat,
