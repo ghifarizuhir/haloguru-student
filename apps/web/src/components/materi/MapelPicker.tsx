@@ -17,6 +17,7 @@ export function MapelPicker({
         return (
           <button
             key={m}
+            aria-pressed={selected}
             onClick={() => onPilih(m === "Semua" ? null : m)}
             className={`relative rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
               selected ? "text-white" : "bg-white border border-line text-ink"

@@ -29,7 +29,7 @@ export function Beranda() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.04 }}
           >
-            <MateriRow materi={m} index={i} />
+            <MateriRow materi={m} />
           </motion.div>
         ))}
       </div>

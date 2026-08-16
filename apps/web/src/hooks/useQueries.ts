@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchMateri,
   fetchMateriDetail,
@@ -18,6 +18,7 @@ export function useMateri(mapel?: string, fase?: string) {
   return useQuery({
     queryKey: ["materi", mapel ?? "", fase ?? ""],
     queryFn: () => fetchMateri({ mapel, fase }),
+    placeholderData: keepPreviousData,
   });
 }
 
