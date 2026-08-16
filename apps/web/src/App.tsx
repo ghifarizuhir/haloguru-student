@@ -5,6 +5,7 @@ import { Login } from "./pages/Login";
 import { Beranda } from "./pages/Beranda";
 import { MateriPage } from "./pages/MateriPage";
 import { BahanPage } from "./pages/BahanPage";
+import { AsesmenPage } from "./pages/AsesmenPage";
 
 export function App() {
   return (
@@ -32,6 +33,14 @@ export function App() {
           element={
             <RequireAuth>
               <BahanPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/asesmen/:materiId"
+          element={
+            <RequireAuth>
+              <AsesmenPage />
             </RequireAuth>
           }
         />
