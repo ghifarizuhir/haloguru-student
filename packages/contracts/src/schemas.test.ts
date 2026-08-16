@@ -13,6 +13,7 @@ describe("contracts schemas", () => {
   it("parses a materi row", () => {
     const row = {
       id: "m1",
+      slug: "fisika-fluida-statis-dinamis-fase-f",
       mapel: "Fisika",
       fase: "Fase F",
       bab: "Fluida Statis dan Dinamis",
@@ -21,6 +22,7 @@ describe("contracts schemas", () => {
       created_at: "2026-01-01T00:00:00Z",
     };
     expect(materiSchema.parse(row).mapel).toBe("Fisika");
+    expect(materiSchema.parse(row).slug).toBe("fisika-fluida-statis-dinamis-fase-f");
   });
 
   it("parses a bahan ajar row", () => {
@@ -32,6 +34,7 @@ describe("contracts schemas", () => {
       isi: "# Efek Fotolistrik",
       mapel: "Fisika",
       fase: "Fase F",
+      created_at: "2026-01-01T00:00:00Z",
     };
     expect(bahanAjarSchema.parse(row).judul).toBe("Efek Fotolistrik");
   });

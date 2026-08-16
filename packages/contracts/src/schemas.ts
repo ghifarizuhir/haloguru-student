@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const materiSchema = z.object({
   id: z.string(),
+  slug: z.string(),
   mapel: z.string(),
   fase: z.string(),
   bab: z.string(),
@@ -18,6 +19,7 @@ export const bahanAjarSchema = z.object({
   isi: z.string(),
   mapel: z.string(),
   fase: z.string(),
+  created_at: z.string(),
 });
 
 /** Per-question bank_soal entry as stored (WITH answer keys — server-side only). */
