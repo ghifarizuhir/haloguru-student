@@ -52,6 +52,7 @@ export const coachMessageSchema = z.object({
   pertanyaan: z.string().min(1).max(2000),
   materi_id: z.string().optional(),
   bahan_ajar_id: z.string().optional(),
+  percakapan_id: z.string().optional(),
 });
 
 export const profileSchema = z.object({

@@ -83,6 +83,11 @@ describe("contracts schemas", () => {
     expect(coachMessageSchema.parse(body).pertanyaan).toBe("Kenapa elektron keluar?");
   });
 
+  it("parses coach message with percakapan_id", () => {
+    const body = { pertanyaan: "Halo", percakapan_id: "pc-1" };
+    expect(coachMessageSchema.parse(body).percakapan_id).toBe("pc-1");
+  });
+
   it("parses profile", () => {
     expect(profileSchema.parse({ nama: "Dina" }).nama).toBe("Dina");
   });
