@@ -45,4 +45,9 @@ body {
   text-align: left;
 }
 .prose-materi strong { font-weight: 800; }
+.prose-materi a {
+  color: var(--color-teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .prose-materi ul, .prose-materi ol { padding-left: 1.3em; margin: 0.8em 0; }
