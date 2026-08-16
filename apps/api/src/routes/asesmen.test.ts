@@ -79,6 +79,25 @@ describe("asesmen router", () => {
       body: JSON.stringify({}),
     });
     expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Jawaban tidak valid." });
+  });
+
+  it("rejects malformed JSON with 400", async () => {
+    const res = await testApp().request("/api/asesmen/m1/submit", {
+      method: "POST",
+      headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+      body: "{not-json",
+    });
+    expect(res.status).toBe(400);
+  });
+
+  it("maps unknown Error to generic 500", async () => {
+    (serveAsesmen as any).mockRejectedValue(new Error("db exploded"));
+    const res = await testApp().request("/api/asesmen/m1", {
+      headers: { Authorization: "Bearer x" },
+    });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Terjadi kesalahan." });
   });
 });
 
