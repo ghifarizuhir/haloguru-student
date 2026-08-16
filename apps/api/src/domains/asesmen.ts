@@ -33,7 +33,7 @@ export function objectiveScore(questions: any[], answers: Record<string, unknown
   for (const q of questions) {
     const given = answers[String(q.question_number)];
     if (isMcq(q)) {
-      if (typeof given === "string" && given.trim() === q.correct_answer) score += 1;
+      if (typeof given === "string" && given.trim() === String(q.correct_answer ?? "").trim()) score += 1;
     } else if (isPgk(q)) {
       const givenSet = parseOptionSet(given);
       const correctSet = new Set<string>(

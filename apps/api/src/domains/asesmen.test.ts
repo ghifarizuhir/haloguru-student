@@ -50,6 +50,16 @@ describe("gradeSubmission", () => {
     expect(r.score).toBe(1);
   });
 
+  it("scores a PGK with empty answer as 0", () => {
+    const r = gradeSubmission([Q.pgk], {});
+    expect(r.score).toBe(0);
+  });
+
+  it("scores a PGK with null answer as 0", () => {
+    const r = gradeSubmission([Q.pgk], { "2": null });
+    expect(r.score).toBe(0);
+  });
+
   it("handles mixed question set", () => {
     const r = gradeSubmission([Q.pilihan_ganda, Q.pgk], { "1": "A", "2": ["A", "B"] });
     expect(r.score).toBe(2);
