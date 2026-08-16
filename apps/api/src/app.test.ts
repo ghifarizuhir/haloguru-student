@@ -1,15 +1,24 @@
 import { Hono } from "hono";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { app } from "./app.js";
 import { AppError } from "./infrastructure/errors.js";
 import { errorHandler } from "./middleware/error.js";
 
+vi.mock("./infrastructure/supabase.js", () => ({
+  createScopedClient: vi.fn(() => ({
+    auth: {
+      getUser: vi.fn(async () => ({ data: { user: null }, error: null })),
+    },
+  })),
+}));
+
 describe("api skeleton", () => {
-  it("responds 404 on unknown route", async () => {
+  it("responds 401 on unknown protected route with invalid token", async () => {
     const res = await app.request("/api/nope", {
       headers: { Authorization: "Bearer fake" },
     });
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "Tidak terautentikasi." });
   });
 
   it("responds 401 on protected route without token", async () => {

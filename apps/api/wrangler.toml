@@ -4,3 +4,4 @@ compatibility_date = "2025-06-01"
 
 [vars]
 AI_PROVIDER = "gemini"
+GEMINI_MODEL = "gemini-2.5-flash"
