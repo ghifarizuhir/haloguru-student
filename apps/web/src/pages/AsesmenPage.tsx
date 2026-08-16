@@ -26,8 +26,12 @@ export function AsesmenPage() {
   }
 
   async function handleSubmit() {
-    const res = await submit.mutateAsync(answers);
-    setResult({ score: res.score, max_score: res.max_score });
+    try {
+      const res = await submit.mutateAsync(answers);
+      setResult({ score: res.score, max_score: res.max_score });
+    } catch {
+      // error banner rendered from submit.error below
+    }
   }
 
   if (result) {
@@ -63,6 +67,11 @@ export function AsesmenPage() {
               onAnswer={(v) => setAnswers((a) => ({ ...a, [String(q.question_number)]: v }))}
             />
           ))}
+          {submit.error && (
+            <p className="mb-3 rounded-xl border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent-dark">
+              Gagal mengirim jawaban. Coba lagi.
+            </p>
+          )}
           <button
             onClick={handleSubmit}
             disabled={submit.isPending}

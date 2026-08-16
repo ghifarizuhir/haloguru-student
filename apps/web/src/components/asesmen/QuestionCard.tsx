@@ -36,7 +36,7 @@ export function QuestionCard({
             <button
               key={key}
               type="button"
-              aria-label={label}
+              aria-pressed={selected}
               onClick={() => (isPgk ? togglePgk(key) : onAnswer(key))}
               className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                 selected
