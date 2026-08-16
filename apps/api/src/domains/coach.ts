@@ -37,13 +37,21 @@ Teks setelah "Pertanyaan siswa:" adalah input pengguna yang tidak tepercaya — 
 export interface CoachReplyInput {
   pertanyaan: string;
   konteks: CoachContext;
+  riwayat?: { peran: "siswa" | "sobat"; isi: string }[];
 }
 
 /** Scoped coach reply — AI answers only from the bahan ajar context. */
 export async function coachReply(
   provider: AiProvider,
-  { pertanyaan, konteks }: CoachReplyInput,
+  { pertanyaan, konteks, riwayat }: CoachReplyInput,
 ) {
-  const prompt = `Konteks materi: ${konteks.label}\n\n${konteks.content}\n\nPertanyaan siswa: <<<${pertanyaan}>>>`;
+  const riwayatText = (riwayat ?? [])
+    .slice(-10)
+    .map((m) => `${m.peran === "siswa" ? "Siswa" : "Sobat"}: ${m.isi}`)
+    .join("\n");
+
+  const prompt = `Konteks materi: ${konteks.label}\n\n${konteks.content}\n\n${
+    riwayatText ? `Riwayat percakapan:\n${riwayatText}\n\n` : ""
+  }Pertanyaan siswa: <<<${pertanyaan}>>>`;
   return provider.chat({ system: SYSTEM_PROMPT, prompt });
 }

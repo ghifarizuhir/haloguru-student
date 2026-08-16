@@ -20,7 +20,10 @@ vi.mock("../infrastructure/supabase.js", () => ({
 
 const { dbChain, setMaybeSingleData, clearChains, lastChain } = vi.hoisted(() => {
   const chains: any[] = [];
-  let maybeSingleData: { token_terpakai: number } | null = { token_terpakai: 40 };
+  let maybeSingleData: { pesan: any[]; token_terpakai: number } | null = {
+    pesan: [],
+    token_terpakai: 40,
+  };
   return {
     dbChain: () => {
       const chain = {
@@ -38,7 +41,7 @@ const { dbChain, setMaybeSingleData, clearChains, lastChain } = vi.hoisted(() =>
       chains.push(chain);
       return chain;
     },
-    setMaybeSingleData: (data: { token_terpakai: number } | null) => {
+    setMaybeSingleData: (data: { pesan: any[]; token_terpakai: number } | null) => {
       maybeSingleData = data;
     },
     clearChains: () => {
@@ -75,7 +78,7 @@ describe("coach router", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearChains();
-    setMaybeSingleData({ token_terpakai: 40 });
+    setMaybeSingleData({ pesan: [], token_terpakai: 40 });
   });
 
   it("rejects empty message", async () => {
@@ -158,6 +161,7 @@ describe("coach router", () => {
     expect(coachReply).toHaveBeenCalledWith(expect.anything(), {
       pertanyaan: "Halo lagi",
       konteks: { label: "", content: "" },
+      riwayat: [],
     });
   });
 
@@ -192,7 +196,7 @@ describe("coach router", () => {
   });
 
   it("accumulates token_terpakai on update", async () => {
-    setMaybeSingleData({ token_terpakai: 40 });
+    setMaybeSingleData({ pesan: [], token_terpakai: 40 });
     const res = await testApp().request(
       "/api/coach",
       {
@@ -209,5 +213,58 @@ describe("coach router", () => {
       pesan: expect.any(Array),
       token_terpakai: 50,
     });
+  });
+
+  it("appends to existing pesan on update", async () => {
+    const oldPesan = [
+      { peran: "siswa", isi: "Apa itu foton?", waktu: "2026-01-01T00:00:00.000Z" },
+      { peran: "sobat", isi: "Foton adalah...", waktu: "2026-01-01T00:00:01.000Z" },
+    ];
+    setMaybeSingleData({ pesan: oldPesan, token_terpakai: 40 });
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Lanjut", percakapan_id: "pc-9" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(200);
+    const chain = lastChain();
+    expect(coachReply).toHaveBeenCalledWith(expect.anything(), {
+      pertanyaan: "Lanjut",
+      konteks: { label: "", content: "" },
+      riwayat: [
+        { peran: "siswa", isi: "Apa itu foton?" },
+        { peran: "sobat", isi: "Foton adalah..." },
+      ],
+    });
+    const [pesanPersisted] = chain.update.mock.calls[0];
+    expect(pesanPersisted.pesan).toHaveLength(4);
+    expect(pesanPersisted.pesan[0]).toEqual(oldPesan[0]);
+    expect(pesanPersisted.pesan[1]).toEqual(oldPesan[1]);
+    expect(pesanPersisted.pesan[2]).toMatchObject({ peran: "siswa", isi: "Lanjut" });
+    expect(pesanPersisted.pesan[3]).toMatchObject({ peran: "sobat", isi: "Halo!" });
+    expect(pesanPersisted.pesan.every((m: any) => "waktu" in m)).toBe(true);
+  });
+
+  it("starts a new conversation with a fresh pair", async () => {
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Halo" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(200);
+    const chain = lastChain();
+    const [insertRow] = chain.insert.mock.calls[0];
+    expect(insertRow.pesan).toHaveLength(2);
+    expect(insertRow.pesan[0]).toMatchObject({ peran: "siswa", isi: "Halo" });
+    expect(insertRow.pesan[1]).toMatchObject({ peran: "sobat", isi: "Halo!" });
+    expect(insertRow.pesan.every((m: any) => "waktu" in m)).toBe(true);
   });
 });

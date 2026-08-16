@@ -22,6 +22,32 @@ coachRoute.post("/", async (c) => {
     konteks = await buildCoachContext(c.var.supabase, bahan_ajar_id);
   }
 
+  // Read accumulated history first so the AI gets multi-turn context.
+  const service = c.var.service;
+  let riwayat: { peran: "siswa" | "sobat"; isi: string }[] = [];
+  let existingPesan: { peran: string; isi: string; waktu?: string }[] = [];
+  let prevTokens = 0;
+  let percakapanId = percakapan_id;
+
+  if (percakapanId) {
+    const { data: existing, error: readErr } = await service
+      .from("coach_riwayat")
+      .select("pesan, token_terpakai")
+      .eq("id", percakapanId)
+      .eq("user_id", c.var.userId)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!existing) {
+      return c.json({ error: "Percakapan tidak ditemukan." }, 404);
+    }
+    existingPesan = Array.isArray(existing.pesan) ? existing.pesan : [];
+    riwayat = existingPesan.map((m) => ({
+      peran: m.peran as "siswa" | "sobat",
+      isi: m.isi,
+    }));
+    prevTokens = Number(existing.token_terpakai ?? 0);
+  }
+
   const model = c.env.GEMINI_MODEL ?? "gemini-2.5-flash";
   const provider = createGeminiProvider(c.env.GEMINI_API_KEY, model);
   let reply: string;
@@ -30,6 +56,7 @@ coachRoute.post("/", async (c) => {
     const out = await coachReply(provider, {
       pertanyaan,
       konteks: konteks ?? { label: "", content: "" },
+      riwayat,
     });
     reply = out.reply;
     tokens = out.tokens;
@@ -38,27 +65,17 @@ coachRoute.post("/", async (c) => {
   }
 
   // Persist conversation via service client (RLS has owner-insert only).
-  const service = c.var.service;
-  const pesan = [
-    { peran: "siswa", isi: pertanyaan, waktu: new Date().toISOString() },
-    { peran: "sobat", isi: reply, waktu: new Date().toISOString() },
+  const sekarang = new Date().toISOString();
+  const pesanBaru = [
+    ...existingPesan,
+    { peran: "siswa", isi: pertanyaan, waktu: sekarang },
+    { peran: "sobat", isi: reply, waktu: sekarang },
   ];
-  let percakapanId = percakapan_id;
+
   if (percakapanId) {
-    const { data: existing, error: readErr } = await service
-      .from("coach_riwayat")
-      .select("token_terpakai")
-      .eq("id", percakapanId)
-      .eq("user_id", c.var.userId)
-      .maybeSingle();
-    if (readErr) throw new Error(readErr.message);
-    if (!existing) {
-      return c.json({ error: "Percakapan tidak ditemukan." }, 404);
-    }
-    const prevTokens = Number(existing.token_terpakai ?? 0);
     const { error: updErr } = await service
       .from("coach_riwayat")
-      .update({ pesan, token_terpakai: prevTokens + tokens })
+      .update({ pesan: pesanBaru, token_terpakai: prevTokens + tokens })
       .eq("id", percakapanId)
       .eq("user_id", c.var.userId);
     if (updErr) throw new Error(updErr.message);
@@ -69,7 +86,7 @@ coachRoute.post("/", async (c) => {
         user_id: c.var.userId,
         materi_id: null,
         bahan_ajar_id: bahan_ajar_id ?? null,
-        pesan,
+        pesan: pesanBaru,
         token_terpakai: tokens,
       })
       .select("id")

@@ -50,4 +50,40 @@ describe("coachReply", () => {
     expect(input.prompt).toContain("Efek Fotolistrik");
     expect(input.prompt).toContain("Kenapa elektron keluar?");
   });
+
+  it("includes riwayat in the prompt", async () => {
+    const provider = {
+      chat: vi.fn().mockResolvedValue({ reply: "ok", tokens: 1 }),
+    };
+    await coachReply(provider as any, {
+      pertanyaan: "lanjut",
+      konteks: { label: "X", content: "konten" },
+      riwayat: [
+        { peran: "siswa", isi: "halo" },
+        { peran: "sobat", isi: "hai" },
+      ],
+    });
+    const input = (provider.chat as any).mock.calls[0][0];
+    expect(input.prompt).toContain("Siswa: halo");
+    expect(input.prompt).toContain("Sobat: hai");
+  });
+
+  it("binds riwayat size to the last 10 messages", async () => {
+    const provider = {
+      chat: vi.fn().mockResolvedValue({ reply: "ok", tokens: 1 }),
+    };
+    const riwayat = Array.from({ length: 12 }, (_, i) => ({
+      peran: (i % 2 === 0 ? "siswa" : "sobat") as "siswa" | "sobat",
+      isi: `pesan ${i}`,
+    }));
+    await coachReply(provider as any, {
+      pertanyaan: "lanjut",
+      konteks: { label: "X", content: "konten" },
+      riwayat,
+    });
+    const input = (provider.chat as any).mock.calls[0][0];
+    expect(input.prompt).not.toMatch(/^Siswa: pesan 0$/m);
+    expect(input.prompt).not.toMatch(/^Sobat: pesan 1$/m);
+    expect(input.prompt).toMatch(/^Sobat: pesan 11$/m);
+  });
 });
