@@ -3,6 +3,8 @@ import { Hono } from "hono";
 import type { AppEnv } from "../app.js";
 import { createAuthMiddleware } from "../middleware/auth.js";
 import { errorMiddleware, errorHandler } from "../middleware/error.js";
+import { AppError } from "../infrastructure/errors.js";
+import { getMateriDetail } from "../domains/materi.js";
 import { materiRoute } from "./materi.js";
 
 vi.mock("../domains/materi.js", () => ({
@@ -58,5 +60,23 @@ describe("materi router", () => {
       headers: { Authorization: "Bearer x" },
     });
     expect(res.status).toBe(200);
+  });
+
+  it("maps AppError 404 to {error} body", async () => {
+    (getMateriDetail as any).mockRejectedValue(new AppError(404, "Materi tidak ditemukan."));
+    const res = await testApp().request("/api/materi/nope", {
+      headers: { Authorization: "Bearer x" },
+    });
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Materi tidak ditemukan." });
+  });
+
+  it("maps unknown Error to generic 500", async () => {
+    (getMateriDetail as any).mockRejectedValue(new Error("db exploded"));
+    const res = await testApp().request("/api/materi/m1", {
+      headers: { Authorization: "Bearer x" },
+    });
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Terjadi kesalahan." });
   });
 });

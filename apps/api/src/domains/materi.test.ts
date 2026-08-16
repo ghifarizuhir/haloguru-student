@@ -37,6 +37,8 @@ describe("materi domain", () => {
     const rows = await listMateri(supabase, { mapel: "Fisika" });
     expect(rows).toHaveLength(1);
     expect(rows[0].slug).toBe("fisika-fluida");
+    expect(supabase.from).toHaveBeenCalledWith("materi");
+    expect(builder.select).toHaveBeenCalledWith("id, slug, mapel, fase, bab, urutan");
     expect(builder.eq).toHaveBeenCalledWith("mapel", "Fisika");
   });
 
@@ -50,6 +52,7 @@ describe("materi domain", () => {
     const { supabase } = mockClient();
     await expect(getMateriDetail(supabase, "nope")).rejects.toThrow(AppError);
     await expect(getMateriDetail(supabase, "nope")).rejects.toThrow("Materi tidak ditemukan.");
+    expect(supabase.from).toHaveBeenCalledWith("materi");
   });
 
   it("returns materi detail with bahan list", async () => {
@@ -64,11 +67,13 @@ describe("materi domain", () => {
   });
 
   it("lists bahan ajar for a materi", async () => {
-    const { supabase } = mockClient([
+    const { supabase, builder } = mockClient([
       { data: [{ id: "b1", judul: "X", urutan: 2 }], error: null },
     ]);
     const rows = await listBahanAjar(supabase, "m1");
     expect(rows[0].urutan).toBe(2);
+    expect(supabase.from).toHaveBeenCalledWith("bahan_ajar");
+    expect(builder.select).toHaveBeenCalledWith("id, judul, urutan");
   });
 
   it("returns bahan detail with isi", async () => {

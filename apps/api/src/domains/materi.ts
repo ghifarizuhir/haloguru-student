@@ -33,7 +33,7 @@ export interface MateriDetail {
 const MATERI_SUMMARY = "id, slug, mapel, fase, bab, urutan";
 const BAHAN_SUMMARY = "id, judul, urutan";
 
-function toMateriSummary(r: any): MateriSummary {
+export function toMateriSummary(r: any): MateriSummary {
   return {
     id: r.id,
     slug: r.slug,
@@ -44,7 +44,7 @@ function toMateriSummary(r: any): MateriSummary {
   };
 }
 
-function toBahanSummary(b: any): BahanSummary {
+export function toBahanSummary(b: any): BahanSummary {
   return { id: b.id, judul: b.judul, urutan: b.urutan };
 }
 
