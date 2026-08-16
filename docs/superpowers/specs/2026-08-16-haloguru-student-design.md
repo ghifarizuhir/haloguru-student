@@ -83,7 +83,8 @@ Semua di bawah `/api`, auth middleware `requireAuth`:
 |---|---|---|---|
 | GET | `/api/materi` | Daftar materi (payung) per mapel/fase | materi |
 | GET | `/api/materi/:id` | Detail materi + daftar bahan ajar | materi |
-| GET | `/api/materi/:id/bahan` | Detail satu bahan ajar (markdown) | materi |
+| GET | `/api/materi/:id/bahan` | Daftar bahan ajar dalam materi | materi |
+| GET | `/api/materi/bahan/:bahanId` | Detail satu bahan ajar (markdown) | materi |
 | GET | `/api/asesmen/:materiId` | Soal asesmen (tanpa kunci) | asesmen |
 | POST | `/api/asesmen/:materiId/submit` | Submit → skor + snapshot mastery | asesmen |
 | GET | `/api/mastery` | Snapshot per-topik + tren | mastery |
