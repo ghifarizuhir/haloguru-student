@@ -69,18 +69,21 @@ describe("createModel", () => {
     const model = createModel({ ...baseEnv, AI_PROVIDER: "gemini", GEMINI_API_KEY: "gk" });
     expect(model).toBe(mocks.googleModel);
     expect(mocks.createGoogleGenerativeAI).toHaveBeenCalledWith({ apiKey: "gk" });
+    expect(mocks.createGoogleGenerativeAI.mock.results[0].value).toHaveBeenCalledWith("gemini-2.5-flash");
   });
 
   it("selects openai provider", () => {
     const model = createModel({ ...baseEnv, AI_PROVIDER: "openai", OPENAI_API_KEY: "ok" });
     expect(model).toBe(mocks.openaiModel);
     expect(mocks.createOpenAI).toHaveBeenCalledWith({ apiKey: "ok" });
+    expect(mocks.createOpenAI.mock.results[0].value).toHaveBeenCalledWith("gpt-4o-mini");
   });
 
   it("selects anthropic provider", () => {
     const model = createModel({ ...baseEnv, AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "ak" });
     expect(model).toBe(mocks.anthropicModel);
     expect(mocks.createAnthropic).toHaveBeenCalledWith({ apiKey: "ak" });
+    expect(mocks.createAnthropic.mock.results[0].value).toHaveBeenCalledWith("claude-3-5-haiku-latest");
   });
 
   it("throws when the active provider API key is missing", () => {

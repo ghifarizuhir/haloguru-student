@@ -48,11 +48,10 @@ coachRoute.post("/", async (c) => {
     prevTokens = Number(existing.token_terpakai ?? 0);
   }
 
-  const model = createModel(c.env);
   let reply: string;
   let tokens: number;
   try {
-    const out = await coachReply(model, {
+    const out = await coachReply(createModel(c.env), {
       pertanyaan,
       konteks: konteks ?? { label: "", content: "" },
       riwayat,

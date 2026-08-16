@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCoachContext, coachReply } from "./coach.js";
 
 const mocks = vi.hoisted(() => ({
@@ -41,6 +41,10 @@ describe("buildCoachContext", () => {
 });
 
 describe("coachReply", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("calls generateText with system, prompt, settings and returns trimmed reply + tokens", async () => {
     mocks.generateText.mockResolvedValue({ text: "  Halo, ayo belajar!  ", usage: { totalTokens: 12 } });
     const model = {};
@@ -76,5 +80,39 @@ describe("coachReply", () => {
     mocks.generateText.mockResolvedValue({ text: "ok", usage: undefined });
     const out = await coachReply({} as any, { pertanyaan: "x", konteks: { label: "", content: "" } });
     expect(out.tokens).toBe(0);
+  });
+
+  it("binds riwayat to the last 10 messages", async () => {
+    mocks.generateText.mockResolvedValue({ text: "ok", usage: { totalTokens: 1 } });
+    const riwayat = Array.from({ length: 12 }, (_, i) => ({
+      peran: (i % 2 === 0 ? "siswa" : "sobat") as "siswa" | "sobat",
+      isi: `pesan ${i}`,
+    }));
+    await coachReply({} as any, {
+      pertanyaan: "x",
+      konteks: { label: "", content: "" },
+      riwayat,
+    });
+    const prompt = mocks.generateText.mock.calls[0][0].prompt as string;
+    expect(prompt).toContain("Riwayat percakapan:");
+    expect(prompt).not.toMatch(/^Siswa: pesan 0$/m);
+    expect(prompt).not.toMatch(/^Sobat: pesan 1$/m);
+    expect(prompt).toContain("Siswa: pesan 10");
+    expect(prompt).toContain("Sobat: pesan 11");
+  });
+
+  it("formats riwayat with Siswa/Sobat labels", async () => {
+    mocks.generateText.mockResolvedValue({ text: "ok", usage: { totalTokens: 1 } });
+    await coachReply({} as any, {
+      pertanyaan: "x",
+      konteks: { label: "", content: "" },
+      riwayat: [
+        { peran: "siswa", isi: "Halo" },
+        { peran: "sobat", isi: "Hai" },
+      ],
+    });
+    const prompt = mocks.generateText.mock.calls[0][0].prompt as string;
+    expect(prompt).toContain("Siswa: Halo");
+    expect(prompt).toContain("Sobat: Hai");
   });
 });

@@ -68,7 +68,7 @@ Tambahkan `createModel(env)`:
 ```ts
 generateText({
   model,
-  system: SYSTEM_PROMPT,
+  instructions: SYSTEM_PROMPT,
   prompt,
   temperature: 0.4,
   maxOutputTokens: 1024,
