@@ -111,7 +111,7 @@ describe("serveAsesmen", () => {
         error: null,
       },
     ]);
-    const out = await serveAsesmen(service, "m1");
+    const out = await serveAsesmen(service, "m1", "user-1");
     expect(out.questions[0].question_number).toBe(1);
     expect("correct_answer" in out.questions[0]).toBe(false);
     expect("explanation" in out.questions[0]).toBe(false);
@@ -120,12 +120,26 @@ describe("serveAsesmen", () => {
 
   it("throws 404 when no bank soal exists", async () => {
     const service = svcClient([{ data: [], error: null }]);
-    await expect(serveAsesmen(service, "m1")).rejects.toThrow("Asesmen belum tersedia.");
+    await expect(serveAsesmen(service, "m1", "user-1")).rejects.toThrow("Asesmen belum tersedia.");
   });
 
   it("throws 404 when soal array empty", async () => {
     const service = svcClient([{ data: { topik: "F", soal: [] }, error: null }]);
-    await expect(serveAsesmen(service, "m1")).rejects.toThrow("Asesmen belum tersedia.");
+    await expect(serveAsesmen(service, "m1", "user-1")).rejects.toThrow("Asesmen belum tersedia.");
+  });
+
+  it("throws 409 when already taken", async () => {
+    const service = svcClient([
+      {
+        data: {
+          topik: "F",
+          soal: [{ jenis_soal: "pilihan_ganda", question_text: "P=?", options: { A: "ρgh" }, correct_answer: "A" }],
+        },
+        error: null,
+      },
+      { data: { id: "taken-1" }, error: null },
+    ]);
+    await expect(serveAsesmen(service, "m1", "user-1")).rejects.toThrow("Asesmen sudah dikerjakan.");
   });
 });
 
@@ -153,5 +167,23 @@ describe("submitAsesmen", () => {
   it("throws 404 when bank soal missing", async () => {
     const service = svcClient([{ data: null, error: null }]);
     await expect(submitAsesmen(service, "u", "m1", {})).rejects.toThrow("Asesmen belum tersedia.");
+  });
+
+  it("maps unique violation 23505 to 409", async () => {
+    const service = svcClient([
+      {
+        data: {
+          topik: "F",
+          soal: [{ jenis_soal: "pilihan_ganda", question_text: "P=?", options: { A: "ρgh" }, correct_answer: "A" }],
+        },
+        error: null,
+      },
+      { data: null, error: { code: "23505", message: "duplicate" } },
+    ]);
+    const from = service.from;
+    await expect(submitAsesmen(service, "user-1", "m1", { "1": "A" })).rejects.toThrow(
+      "Asesmen sudah dikerjakan.",
+    );
+    expect(from("asesmen_taken").insert).toHaveBeenCalledTimes(1);
   });
 });

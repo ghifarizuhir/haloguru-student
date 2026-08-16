@@ -67,7 +67,7 @@ export function assignQuestionNumbers(questions: any[]): any[] {
 }
 
 /** Serve an asesmen: read bank_soal via service (keys live there), strip keys. */
-export async function serveAsesmen(service: SupabaseClient, materiId: string) {
+export async function serveAsesmen(service: SupabaseClient, materiId: string, userId: string) {
   const { data, error } = await service
     .from("bank_soal")
     .select("topik, soal")
@@ -77,6 +77,15 @@ export async function serveAsesmen(service: SupabaseClient, materiId: string) {
   if (!data || !Array.isArray(data.soal) || data.soal.length === 0) {
     throw new AppError(404, "Asesmen belum tersedia.");
   }
+  // anti-duplikat: 409 bila sudah pernah dikerjakan
+  const { data: existing, error: dupErr } = await service
+    .from("asesmen_taken")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("materi_id", materiId)
+    .maybeSingle();
+  if (dupErr) throw new Error(dupErr.message);
+  if (existing) throw new AppError(409, "Asesmen sudah dikerjakan.");
   const numbered = assignQuestionNumbers(data.soal as BankSoalQuestion[]);
   const questions = numbered.map((q) => toPublicQuestion(q as BankSoalQuestion));
   return { topik: data.topik, questions };
@@ -113,7 +122,12 @@ export async function submitAsesmen(
     })
     .select("id")
     .single();
-  if (insErr) throw new Error(insErr.message);
+  if (insErr) {
+    if ((insErr as any).code === "23505") {
+      throw new AppError(409, "Asesmen sudah dikerjakan.");
+    }
+    throw new Error(insErr.message);
+  }
 
   await buildMasterySnapshot(service, userId, materiId, grade.score, grade.max_score);
 
