@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { authMiddleware } from "./middleware/auth.js";
 import { errorMiddleware, errorHandler } from "./middleware/error.js";
 import { healthRoute } from "./routes/health.js";
+import { materiRoute } from "./routes/materi.js";
 import type { SupabaseEnv } from "./infrastructure/supabase.js";
 
 export type AppEnv = {
@@ -22,3 +23,4 @@ app.use("/api/*", errorMiddleware);
 app.use("/api/*", authMiddleware);
 
 app.route("/health", healthRoute);
+app.route("/api/materi", materiRoute);
