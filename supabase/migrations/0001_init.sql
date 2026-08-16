@@ -23,7 +23,8 @@ create table public.bahan_ajar (
   created_at timestamptz not null default now()
 );
 
-create index bahan_ajar_materi_idx on public.bahan_ajar (materi_id, urutan);
+alter table public.bahan_ajar
+  add constraint bahan_ajar_materi_urutan_key unique (materi_id, urutan);
 
 -- soal JSON contains correct_answer/correct_answers — server-only read
 -- (service-role). NO RLS select policy on this table; students never read it.
@@ -35,7 +36,8 @@ create table public.bank_soal (
   created_at timestamptz not null default now()
 );
 
-create index bank_soal_materi_idx on public.bank_soal (materi_id);
+alter table public.bank_soal
+  add constraint bank_soal_materi_key unique (materi_id);
 
 create table public.asesmen_taken (
   id uuid primary key default gen_random_uuid(),

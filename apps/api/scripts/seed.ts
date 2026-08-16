@@ -16,6 +16,23 @@ export interface MateriInsert {
   isi: string;
 }
 
+export interface BahanRow {
+  materi_slug: string;
+  judul: string;
+  urutan: number;
+  isi: string;
+  mapel: string;
+  fase: string;
+}
+
+export interface BankRow {
+  materi_slug: string;
+  topik: string;
+  soal: unknown[];
+}
+
+export type FileReader = (relPath: string) => string;
+
 export async function upsertMateri(
   client: SupabaseClient,
   materi: MateriInsert[],
@@ -24,26 +41,16 @@ export async function upsertMateri(
   if (error) throw error;
 }
 
-/** Upsert materi + bahan ajar + bank soal. Returns counts. */
-export async function seedAll(client: SupabaseClient) {
-  // manifest is JSON with relative paths; resolve against the seed package dir
-  const manifest: any[] = JSON.parse(
-    readFileSync(join(SEED_ROOT, "manifest.json"), "utf-8"),
-  );
-
+export function buildRowsFromManifest(
+  manifest: any[],
+  readFile: FileReader,
+): { materiRows: MateriInsert[]; bahanRows: BahanRow[]; bankRows: BankRow[] } {
   const materiRows: MateriInsert[] = [];
-  const bahanRows: {
-    materi_slug: string;
-    judul: string;
-    urutan: number;
-    isi: string;
-    mapel: string;
-    fase: string;
-  }[] = [];
-  const bankRows: { materi_slug: string; topik: string; soal: unknown[] }[] = [];
+  const bahanRows: BahanRow[] = [];
+  const bankRows: BankRow[] = [];
 
   for (const m of manifest) {
-    const isi = readFileSync(join(SEED_ROOT, m.file), "utf-8").replace(/^---\n[\s\S]*?\n---\n?/, "");
+    const isi = readFile(m.file).replace(/^---\n[\s\S]*?\n---\n?/, "");
     materiRows.push({
       slug: m.slug,
       mapel: m.mapel,
@@ -53,8 +60,7 @@ export async function seedAll(client: SupabaseClient) {
       isi,
     });
     for (const b of m.bahan) {
-      const raw = readFileSync(join(SEED_ROOT, b.file), "utf-8");
-      const body = raw.replace(/^---\n[\s\S]*?\n---\n?/, "");
+      const body = readFile(b.file).replace(/^---\n[\s\S]*?\n---\n?/, "");
       bahanRows.push({
         materi_slug: m.slug,
         judul: b.part_title,
@@ -65,19 +71,28 @@ export async function seedAll(client: SupabaseClient) {
       });
     }
     if (m.bank_soal_file) {
-      const raw = readFileSync(join(SEED_ROOT, m.bank_soal_file), "utf-8");
+      const raw = readFile(m.bank_soal_file);
       const fm = parseFrontmatter(raw);
       const body = raw.replace(/^---\n[\s\S]*?\n---\n?/, "").trim();
-      let soal: unknown[] = [];
+      let soal: unknown[];
       try {
         soal = JSON.parse(body);
       } catch (e) {
-        console.warn(`bank soal parse failed for ${m.slug}`, e);
+        throw new Error(`bank soal parse failed for ${m.slug}: ${(e as Error).message}`);
       }
       bankRows.push({ materi_slug: m.slug, topik: fm.bab_title ?? m.bab, soal });
     }
   }
 
+  return { materiRows, bahanRows, bankRows };
+}
+
+export async function seedRows(
+  client: SupabaseClient,
+  materiRows: MateriInsert[],
+  bahanRows: BahanRow[],
+  bankRows: BankRow[],
+) {
   await upsertMateri(client, materiRows);
   const { data: materiRows2, error: mErr } = await client
     .from("materi")
@@ -113,6 +128,18 @@ export async function seedAll(client: SupabaseClient) {
   if (kErr) throw kErr;
 
   return { materi: materiRows.length, bahan: bahanInserts.length, bank_soal: bankInserts.length };
+}
+
+/** Upsert materi + bahan ajar + bank soal. Returns counts. */
+export async function seedAll(client: SupabaseClient) {
+  // manifest is JSON with relative paths; resolve against the seed package dir
+  const manifest: any[] = JSON.parse(
+    readFileSync(join(SEED_ROOT, "manifest.json"), "utf-8"),
+  );
+  const { materiRows, bahanRows, bankRows } = buildRowsFromManifest(manifest, (rel) =>
+    readFileSync(join(SEED_ROOT, rel), "utf-8"),
+  );
+  return seedRows(client, materiRows, bahanRows, bankRows);
 }
 
 if (process.argv[1]?.includes("seed")) {
