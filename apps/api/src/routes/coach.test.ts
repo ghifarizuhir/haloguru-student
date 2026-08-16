@@ -198,6 +198,24 @@ describe("coach router", () => {
     expect(await res.json()).toEqual({ error: "Sobat belum bisa menjawab. Coba lagi." });
   });
 
+  it("returns 502 when createModel throws (config error)", async () => {
+    const { createModel } = await import("../infrastructure/ai.js");
+    (createModel as any).mockImplementationOnce(() => {
+      throw new Error("DEEPSEEK_API_KEY tidak diatur.");
+    });
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Halo" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "Sobat belum bisa menjawab. Coba lagi." });
+  });
+
   it("accumulates token_terpakai on update", async () => {
     setMaybeSingleData({ pesan: [], token_terpakai: 40 });
     const res = await testApp().request(
