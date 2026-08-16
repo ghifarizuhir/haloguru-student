@@ -15,13 +15,20 @@ export function ProfilPage() {
   async function handleSimpan(e: FormEvent) {
     e.preventDefault();
     if (!nama.trim()) return;
-    await update.mutateAsync({ nama: nama.trim() });
-    setTersimpan(true);
+    try {
+      await update.mutateAsync({ nama: nama.trim() });
+      setTersimpan(true);
+    } catch {
+      // banner from update.error below
+    }
   }
 
   async function handleKeluar() {
-    await supabase.auth.signOut();
-    navigate("/login");
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      navigate("/login");
+    }
   }
 
   return (
@@ -44,7 +51,10 @@ export function ProfilPage() {
               Nama
               <input
                 value={nama}
-                onChange={(e) => setNama(e.target.value)}
+                onChange={(e) => {
+                  setNama(e.target.value);
+                  setTersimpan(false);
+                }}
                 placeholder={data.nama || "Nama kamu"}
                 className="rounded-xl border border-line bg-white px-3 py-2.5 font-ui text-ink outline-none focus:border-accent"
               />
@@ -52,6 +62,11 @@ export function ProfilPage() {
             {tersimpan && (
               <p className="text-sm font-semibold text-teal">
                 Profil tersimpan ✓
+              </p>
+            )}
+            {update.error && (
+              <p className="rounded-xl border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent-dark">
+                Gagal menyimpan profil. Coba lagi.
               </p>
             )}
             <button

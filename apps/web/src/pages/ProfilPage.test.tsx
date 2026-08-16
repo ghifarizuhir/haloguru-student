@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ProfilPage } from "./ProfilPage";
 
@@ -24,8 +24,11 @@ function renderProfil() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <MemoryRouter>
-        <ProfilPage />
+      <MemoryRouter initialEntries={["/profil"]}>
+        <Routes>
+          <Route path="/profil" element={<ProfilPage />} />
+          <Route path="/login" element={<div>Masuk dulu, yuk!</div>} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -55,5 +58,19 @@ describe("ProfilPage", () => {
     });
     renderProfil();
     expect(screen.getByRole("button", { name: /Keluar/ })).toBeInTheDocument();
+  });
+
+  it("signs out and navigates to login", async () => {
+    (useProfile as any).mockReturnValue({
+      data: { nama: "Dina", avatar_url: null },
+      isLoading: false,
+    });
+    const { supabase } = await import("../lib/supabase");
+    renderProfil();
+    fireEvent.click(screen.getByRole("button", { name: /Keluar/ }));
+    expect(supabase.auth.signOut).toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByText("Masuk dulu, yuk!")).toBeInTheDocument(),
+    );
   });
 });
