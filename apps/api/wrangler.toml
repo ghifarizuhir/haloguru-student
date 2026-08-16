@@ -1,0 +1,6 @@
+name = "haloguru-student-api"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[vars]
+AI_PROVIDER = "gemini"

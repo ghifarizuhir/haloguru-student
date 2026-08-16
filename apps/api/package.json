@@ -1,0 +1,23 @@
+{
+  "name": "@haloguru-student/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc --noEmit && wrangler deploy --dry-run",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@haloguru-student/contracts": "*",
+    "@hono/node-server": "^1.13.7",
+    "@supabase/supabase-js": "^2.107.0",
+    "hono": "^4.6.14",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250614.0",
+    "wrangler": "^4.0.0"
+  }
+}
