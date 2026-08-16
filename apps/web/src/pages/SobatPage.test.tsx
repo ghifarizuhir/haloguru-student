@@ -20,13 +20,14 @@ beforeEach(() => vi.clearAllMocks());
 
 function renderSobat() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const view = render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={["/sobat"]}>
         <SobatPage />
       </MemoryRouter>
     </QueryClientProvider>,
   );
+  return { ...view, qc };
 }
 
 describe("SobatPage", () => {
@@ -62,5 +63,43 @@ describe("SobatPage", () => {
     expect(
       screen.getByText("Foton adalah partikel cahaya."),
     ).toBeInTheDocument();
+  });
+
+  it("does not duplicate messages after refetch", async () => {
+    const mocks = { data: [] as any[] };
+    (usePercakapan as any).mockImplementation(() => ({
+      data: mocks.data,
+      isLoading: false,
+    }));
+    const { rerender, qc } = renderSobat();
+    fireEvent.change(screen.getByPlaceholderText(/Tanya apa saja/), {
+      target: { value: "Halo" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Kirim/ }));
+    await waitFor(() =>
+      expect(screen.getByText("Halo! Aku Sobat.")).toBeInTheDocument(),
+    );
+    mocks.data = [
+      {
+        id: "pc-1",
+        pesan: [
+          { peran: "siswa", isi: "Halo" },
+          { peran: "sobat", isi: "Halo! Aku Sobat." },
+        ],
+        token_terpakai: 1,
+        dibuat_at: "2026-01-01",
+      },
+    ];
+    rerender(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/sobat"]}>
+          <SobatPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByText("Halo")).toHaveLength(1);
+      expect(screen.getAllByText("Halo! Aku Sobat.")).toHaveLength(1);
+    });
   });
 });

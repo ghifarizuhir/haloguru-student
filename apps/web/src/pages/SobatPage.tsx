@@ -18,6 +18,11 @@ export function SobatPage() {
   const [lokal, setLokal] = useState<
     { peran: "siswa" | "sobat"; isi: string }[]
   >([]);
+  const [sync, setSync] = useState<{
+    id: string;
+    pertanyaan: string;
+    reply: string;
+  } | null>(null); // exchange already persisted in the refetched percakapan
   const [mengetik, setMengetik] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -26,6 +31,24 @@ export function SobatPage() {
       setAktif(percakapan[0].id);
     }
   }, [percakapan, aktif]);
+
+  // Once the refetched conversation contains the pending exchange, lokal is
+  // redundant — clear it so messages don't render twice.
+  useEffect(() => {
+    if (!sync) return;
+    const conv = (percakapan ?? []).find((p) => p.id === sync.id);
+    const last = conv?.pesan.slice(-2);
+    if (
+      last?.length === 2 &&
+      last[0].peran === "siswa" &&
+      last[0].isi === sync.pertanyaan &&
+      last[1].peran === "sobat" &&
+      last[1].isi === sync.reply
+    ) {
+      setLokal([]);
+      setSync(null);
+    }
+  }, [percakapan, sync]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,6 +73,7 @@ export function SobatPage() {
       });
       setAktif(res.percakapan_id);
       setLokal((l) => [...l, { peran: "sobat", isi: res.reply }]);
+      setSync({ id: res.percakapan_id, pertanyaan, reply: res.reply });
     } catch {
       setLokal((l) => [
         ...l,
