@@ -10,6 +10,6 @@ describe("App", () => {
         <App />
       </MemoryRouter>,
     );
-    expect(screen.getByText(/Beranda/)).toBeInTheDocument();
+    expect(screen.getByText("Beranda (TODO Task 5)")).toBeInTheDocument();
   });
 });
