@@ -38,7 +38,7 @@ ke `.dev.vars` (secret).
 
 ## Dependencies baru (apps/api)
 
-- `ai` (Vercel AI SDK v5)
+- `ai` (Vercel AI SDK v7)
 - `@ai-sdk/openai-compatible` (DeepSeek, baseURL `https://api.deepseek.com`)
 - `@ai-sdk/google`
 - `@ai-sdk/openai`
@@ -68,7 +68,7 @@ Tambahkan `createModel(env)`:
 ```ts
 generateText({
   model,
-  system: SYSTEM_PROMPT,
+  instructions: SYSTEM_PROMPT,
   prompt,
   temperature: 0.4,
   maxOutputTokens: 1024,

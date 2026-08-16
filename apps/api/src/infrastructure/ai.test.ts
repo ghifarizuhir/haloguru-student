@@ -1,82 +1,99 @@
-import { describe, expect, it, vi } from "vitest";
-import { createGeminiProvider } from "./ai.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createModel } from "./ai.js";
 
-describe("createGeminiProvider", () => {
-  it("returns a reply and token count from a successful call", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        candidates: [{ content: { parts: [{ text: "Halo, ayo belajar!" }] } }],
-        usageMetadata: { totalTokenCount: 42 },
-      }),
-    });
-    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any);
-    const out = await provider.chat({ system: "Sobat", prompt: "Halo" });
-    expect(out.reply).toBe("Halo, ayo belajar!");
-    expect(out.tokens).toBe(42);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toContain("gemini-x");
-    expect(String(url)).toContain("key=k");
-    expect(JSON.parse(init.body).systemInstruction.parts[0].text).toBe("Sobat");
+const mocks = vi.hoisted(() => {
+  const deepseekModel = { provider: "deepseek" };
+  const googleModel = { provider: "google" };
+  const openaiModel = { provider: "openai" };
+  const anthropicModel = { provider: "anthropic" };
+  return {
+    deepseekModel,
+    googleModel,
+    openaiModel,
+    anthropicModel,
+    createOpenAICompatible: vi.fn((_opts: any) => vi.fn(() => deepseekModel)),
+    createGoogleGenerativeAI: vi.fn(() => vi.fn(() => googleModel)),
+    createOpenAI: vi.fn(() => vi.fn(() => openaiModel)),
+    createAnthropic: vi.fn(() => vi.fn(() => anthropicModel)),
+  };
+});
+
+vi.mock("@ai-sdk/openai-compatible", () => ({
+  createOpenAICompatible: mocks.createOpenAICompatible,
+}));
+vi.mock("@ai-sdk/google", () => ({
+  createGoogleGenerativeAI: mocks.createGoogleGenerativeAI,
+}));
+vi.mock("@ai-sdk/openai", () => ({
+  createOpenAI: mocks.createOpenAI,
+}));
+vi.mock("@ai-sdk/anthropic", () => ({
+  createAnthropic: mocks.createAnthropic,
+}));
+
+const baseEnv = {
+  SUPABASE_URL: "x",
+  SUPABASE_ANON_KEY: "x",
+  SUPABASE_SERVICE_ROLE_KEY: "x",
+};
+
+describe("createModel", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  it("retries once on 500 then succeeds", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          candidates: [{ content: { parts: [{ text: "ok" }] } }],
-          usageMetadata: { totalTokenCount: 5 },
-        }),
-      });
-    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any, {
-      retries: 1,
-      backoffMs: 1,
+  it("defaults to deepseek when AI_PROVIDER is unset", () => {
+    const model = createModel({ ...baseEnv, DEEPSEEK_API_KEY: "dk" });
+    expect(model).toBe(mocks.deepseekModel);
+    expect(mocks.createOpenAICompatible).toHaveBeenCalledWith({
+      name: "deepseek",
+      baseURL: "https://api.deepseek.com",
+      apiKey: "dk",
     });
-    const out = await provider.chat({ system: "s", prompt: "p" });
-    expect(out.reply).toBe("ok");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("throws after retries exhausted", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 500,
-      json: async () => ({}),
+  it("selects deepseek provider with custom model", () => {
+    const model = createModel({
+      ...baseEnv,
+      AI_PROVIDER: "deepseek",
+      DEEPSEEK_API_KEY: "dk",
+      DEEPSEEK_MODEL: "deepseek-reasoner",
     });
-    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any, {
-      retries: 1,
-      backoffMs: 1,
-    });
-    await expect(provider.chat({ system: "s", prompt: "p" })).rejects.toThrow();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(model).toBe(mocks.deepseekModel);
+    const provider = mocks.createOpenAICompatible.mock.calls[0][0];
+    expect(provider.apiKey).toBe("dk");
+    expect(mocks.createOpenAICompatible.mock.results[0].value).toHaveBeenCalledWith("deepseek-reasoner");
   });
 
-  it("does not retry on 400 (permanent failure)", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 400,
-      json: async () => ({}),
-    });
-    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any, {
-      retries: 2,
-      backoffMs: 1,
-    });
-    await expect(provider.chat({ system: "s", prompt: "p" })).rejects.toThrow("AI request failed (400)");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+  it("selects gemini provider", () => {
+    const model = createModel({ ...baseEnv, AI_PROVIDER: "gemini", GEMINI_API_KEY: "gk" });
+    expect(model).toBe(mocks.googleModel);
+    expect(mocks.createGoogleGenerativeAI).toHaveBeenCalledWith({ apiKey: "gk" });
+    expect(mocks.createGoogleGenerativeAI.mock.results[0].value).toHaveBeenCalledWith("gemini-2.5-flash");
   });
 
-  it("throws on empty reply", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        candidates: [{ content: { parts: [{ text: "   " }] } }],
-        usageMetadata: { totalTokenCount: 5 },
-      }),
-    });
-    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any);
-    await expect(provider.chat({ system: "s", prompt: "p" })).rejects.toThrow("AI mengembalikan jawaban kosong.");
+  it("selects openai provider", () => {
+    const model = createModel({ ...baseEnv, AI_PROVIDER: "openai", OPENAI_API_KEY: "ok" });
+    expect(model).toBe(mocks.openaiModel);
+    expect(mocks.createOpenAI).toHaveBeenCalledWith({ apiKey: "ok" });
+    expect(mocks.createOpenAI.mock.results[0].value).toHaveBeenCalledWith("gpt-4o-mini");
+  });
+
+  it("selects anthropic provider", () => {
+    const model = createModel({ ...baseEnv, AI_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "ak" });
+    expect(model).toBe(mocks.anthropicModel);
+    expect(mocks.createAnthropic).toHaveBeenCalledWith({ apiKey: "ak" });
+    expect(mocks.createAnthropic.mock.results[0].value).toHaveBeenCalledWith("claude-3-5-haiku-latest");
+  });
+
+  it("throws when the active provider API key is missing", () => {
+    expect(() => createModel(baseEnv)).toThrow("DEEPSEEK_API_KEY tidak diatur.");
+    expect(() => createModel({ ...baseEnv, AI_PROVIDER: "gemini" })).toThrow("GEMINI_API_KEY tidak diatur.");
+  });
+
+  it("throws for unknown provider", () => {
+    expect(() => createModel({ ...baseEnv, AI_PROVIDER: "x", DEEPSEEK_API_KEY: "dk" })).toThrow(
+      "AI_PROVIDER tidak didukung: x",
+    );
   });
 });

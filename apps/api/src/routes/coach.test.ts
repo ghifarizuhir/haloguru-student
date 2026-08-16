@@ -11,7 +11,7 @@ vi.mock("../domains/coach.js", () => ({
 }));
 
 vi.mock("../infrastructure/ai.js", () => ({
-  createGeminiProvider: vi.fn().mockReturnValue({ chat: vi.fn() }),
+  createModel: vi.fn().mockReturnValue({ provider: "deepseek" }),
 }));
 
 vi.mock("../infrastructure/supabase.js", () => ({
@@ -185,6 +185,24 @@ describe("coach router", () => {
 
   it("returns friendly message when AI fails", async () => {
     (coachReply as any).mockRejectedValueOnce(new Error("AI down"));
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Halo" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "Sobat belum bisa menjawab. Coba lagi." });
+  });
+
+  it("returns 502 when createModel throws (config error)", async () => {
+    const { createModel } = await import("../infrastructure/ai.js");
+    (createModel as any).mockImplementationOnce(() => {
+      throw new Error("DEEPSEEK_API_KEY tidak diatur.");
+    });
     const res = await testApp().request(
       "/api/coach",
       {
