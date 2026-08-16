@@ -7,6 +7,7 @@ import { healthRoute } from "./routes/health.js";
 import { materiRoute } from "./routes/materi.js";
 import { asesmenRoute } from "./routes/asesmen.js";
 import { masteryRoute } from "./routes/mastery.js";
+import { coachRoute } from "./routes/coach.js";
 import { createServiceClient, type SupabaseEnv } from "./infrastructure/supabase.js";
 
 export type AppEnv = {
@@ -33,3 +34,4 @@ app.route("/health", healthRoute);
 app.route("/api/materi", materiRoute);
 app.route("/api/asesmen", asesmenRoute);
 app.route("/api/mastery", masteryRoute);
+app.route("/api/coach", coachRoute);

@@ -1,0 +1,73 @@
+import { Hono } from "hono";
+import type { AppEnv } from "../app.js";
+import { buildCoachContext, coachReply } from "../domains/coach.js";
+import { createGeminiProvider } from "../infrastructure/ai.js";
+import { coachMessageSchema } from "@haloguru-student/contracts";
+
+export const coachRoute = new Hono<AppEnv>();
+
+coachRoute.post("/", async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Pesan tidak valid." }, 400);
+  }
+  const parsed = coachMessageSchema.safeParse(body);
+  if (!parsed.success) return c.json({ error: "Pesan tidak valid." }, 400);
+  const { pertanyaan, bahan_ajar_id, percakapan_id } = parsed.data;
+
+  let konteks;
+  if (bahan_ajar_id) {
+    konteks = await buildCoachContext(c.var.supabase, bahan_ajar_id);
+  }
+
+  const model = c.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+  const provider = createGeminiProvider(c.env.GEMINI_API_KEY, model);
+  const { reply, tokens } = await coachReply(provider, {
+    pertanyaan,
+    konteks: konteks ?? { label: "", content: "" },
+  });
+
+  // Persist conversation via service client (RLS has owner-insert only).
+  const service = c.var.service;
+  const pesan = [
+    { peran: "siswa", isi: pertanyaan, waktu: new Date().toISOString() },
+    { peran: "sobat", isi: reply, waktu: new Date().toISOString() },
+  ];
+  let percakapanId = percakapan_id;
+  if (percakapanId) {
+    const { error: updErr } = await service
+      .from("coach_riwayat")
+      .update({ pesan, token_terpakai: tokens })
+      .eq("id", percakapanId)
+      .eq("user_id", c.var.userId);
+    if (updErr) throw new Error(updErr.message);
+  } else {
+    const { data, error: insErr } = await service
+      .from("coach_riwayat")
+      .insert({
+        user_id: c.var.userId,
+        materi_id: null,
+        bahan_ajar_id: bahan_ajar_id ?? null,
+        pesan,
+        token_terpakai: tokens,
+      })
+      .select("id")
+      .single();
+    if (insErr) throw new Error(insErr.message);
+    percakapanId = data.id;
+  }
+
+  return c.json({ percakapan_id: percakapanId, reply });
+});
+
+coachRoute.get("/percakapan", async (c) => {
+  const { data, error } = await c.var.supabase
+    .from("coach_riwayat")
+    .select("id, pesan, token_terpakai, dibuat_at")
+    .eq("user_id", c.var.userId)
+    .order("dibuat_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return c.json({ data: data ?? [] });
+});

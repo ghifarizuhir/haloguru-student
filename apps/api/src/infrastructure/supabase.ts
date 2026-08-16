@@ -4,6 +4,8 @@ export interface SupabaseEnv {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   SUPABASE_SERVICE_ROLE_KEY: string;
+  GEMINI_API_KEY: string;
+  GEMINI_MODEL?: string;
 }
 
 /** RLS-scoped client for the current user's JWT. Reads respect RLS policies. */
