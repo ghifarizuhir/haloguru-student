@@ -1,3 +1,8 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { AppError } from "../infrastructure/errors.js";
+import { toPublicQuestion, type BankSoalQuestion } from "@haloguru-student/contracts";
+import { buildMasterySnapshot } from "./mastery.js";
+
 export interface GradeResult {
   score: number;
   max_score: number;
@@ -59,4 +64,58 @@ export function assignQuestionNumbers(questions: any[]): any[] {
     ...q,
     question_number: i + 1,
   }));
+}
+
+/** Serve an asesmen: read bank_soal via service (keys live there), strip keys. */
+export async function serveAsesmen(service: SupabaseClient, materiId: string) {
+  const { data, error } = await service
+    .from("bank_soal")
+    .select("topik, soal")
+    .eq("materi_id", materiId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data || !Array.isArray(data.soal) || data.soal.length === 0) {
+    throw new AppError(404, "Asesmen belum tersedia.");
+  }
+  const numbered = assignQuestionNumbers(data.soal as BankSoalQuestion[]);
+  const questions = numbered.map((q) => toPublicQuestion(q as BankSoalQuestion));
+  return { topik: data.topik, questions };
+}
+
+/** Submit: grade server-side, insert taken row + mastery snapshot. All writes via
+ *  service (RLS has no INSERT policies on these tables — anti-forge). */
+export async function submitAsesmen(
+  service: SupabaseClient,
+  userId: string,
+  materiId: string,
+  answers: Record<string, unknown>,
+) {
+  const { data, error } = await service
+    .from("bank_soal")
+    .select("soal")
+    .eq("materi_id", materiId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data || !Array.isArray(data.soal) || data.soal.length === 0) {
+    throw new AppError(404, "Asesmen belum tersedia.");
+  }
+  const numbered = assignQuestionNumbers(data.soal);
+  const grade = gradeSubmission(numbered, answers);
+
+  const { data: inserted, error: insErr } = await service
+    .from("asesmen_taken")
+    .insert({
+      user_id: userId,
+      materi_id: materiId,
+      skor: grade.score,
+      max_skor: grade.max_score,
+      jawaban: answers,
+    })
+    .select("id")
+    .single();
+  if (insErr) throw new Error(insErr.message);
+
+  await buildMasterySnapshot(service, userId, materiId, grade.score, grade.max_score);
+
+  return { submission_id: inserted.id, score: grade.score, max_score: grade.max_score };
 }

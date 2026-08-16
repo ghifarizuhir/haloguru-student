@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { gradeSubmission, assignQuestionNumbers } from "./asesmen.js";
+import { describe, expect, it, vi } from "vitest";
+import { assignQuestionNumbers, gradeSubmission, serveAsesmen, submitAsesmen } from "./asesmen.js";
+import { bandForPct, buildMasterySnapshot, listMastery } from "./mastery.js";
 
 const Q = {
   pilihan_ganda: {
@@ -76,5 +77,81 @@ describe("assignQuestionNumbers", () => {
     const out = assignQuestionNumbers(raw);
     expect(out[0].question_number).toBe(1);
     expect(out[1].question_number).toBe(2);
+  });
+});
+
+type MockResult = { data: unknown; error: unknown };
+
+/** Chainable + awaitable query-builder mock (same pattern as materi.test.ts).
+ *  Every awaited terminal (maybeSingle/single/builder.then) consumes one queued result. */
+function svcClient(results: MockResult[] = []) {
+  const queue: MockResult[] = [...results, { data: null, error: null }];
+  const builder: any = {
+    select: vi.fn(() => builder),
+    eq: vi.fn(() => builder),
+    order: vi.fn(() => builder),
+    insert: vi.fn(() => builder),
+    maybeSingle: vi.fn(async () => queue.shift() ?? { data: null, error: null }),
+    single: vi.fn(async () => queue.shift() ?? { data: null, error: null }),
+    then: (resolve: (r: MockResult) => void) =>
+      resolve(queue.shift() ?? { data: null, error: null }),
+  };
+  const from = vi.fn(() => builder);
+  return { from } as any;
+}
+
+describe("serveAsesmen", () => {
+  it("returns public questions without keys", async () => {
+    const service = svcClient([
+      {
+        data: {
+          topik: "Fluida",
+          soal: [{ jenis_soal: "pilihan_ganda", question_text: "P=?", options: { A: "ρgh" }, correct_answer: "A", explanation: "x" }],
+        },
+        error: null,
+      },
+    ]);
+    const out = await serveAsesmen(service, "m1");
+    expect(out.questions[0].question_number).toBe(1);
+    expect("correct_answer" in out.questions[0]).toBe(false);
+    expect("explanation" in out.questions[0]).toBe(false);
+    expect(out.topik).toBe("Fluida");
+  });
+
+  it("throws 404 when no bank soal exists", async () => {
+    const service = svcClient([{ data: [], error: null }]);
+    await expect(serveAsesmen(service, "m1")).rejects.toThrow("Asesmen belum tersedia.");
+  });
+
+  it("throws 404 when soal array empty", async () => {
+    const service = svcClient([{ data: { topik: "F", soal: [] }, error: null }]);
+    await expect(serveAsesmen(service, "m1")).rejects.toThrow("Asesmen belum tersedia.");
+  });
+});
+
+describe("submitAsesmen", () => {
+  it("grades, inserts taken row, and builds mastery snapshot", async () => {
+    const service = svcClient([
+      {
+        data: {
+          topik: "F",
+          soal: [{ jenis_soal: "pilihan_ganda", question_text: "P=?", options: { A: "ρgh" }, correct_answer: "A" }],
+        },
+        error: null,
+      },
+      { data: { id: "t-1" }, error: null },
+      { data: [{ id: "s-1" }], error: null },
+    ]);
+    const from = service.from;
+    const out = await submitAsesmen(service, "user-1", "m1", { "1": "A" });
+    expect(out.score).toBe(1);
+    expect(out.submission_id).toBe("t-1");
+    expect(from("asesmen_taken").insert).toHaveBeenCalled();
+    expect(from("mastery_snapshot").insert).toHaveBeenCalled();
+  });
+
+  it("throws 404 when bank soal missing", async () => {
+    const service = svcClient([{ data: null, error: null }]);
+    await expect(submitAsesmen(service, "u", "m1", {})).rejects.toThrow("Asesmen belum tersedia.");
   });
 });
