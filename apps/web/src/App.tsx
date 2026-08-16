@@ -1,8 +1,8 @@
 import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { RequireAuth } from "./components/auth/RequireAuth";
-import { AppShell } from "./components/layout/AppShell";
 import { Login } from "./pages/Login";
+import { Beranda } from "./pages/Beranda";
 
 export function App() {
   return (
@@ -13,9 +13,7 @@ export function App() {
           path="/"
           element={
             <RequireAuth>
-              <AppShell>
-                <div>Beranda (TODO Task 5)</div>
-              </AppShell>
+              <Beranda />
             </RequireAuth>
           }
         />
