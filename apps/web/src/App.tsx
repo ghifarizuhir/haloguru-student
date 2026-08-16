@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { RequireAuth } from "./components/auth/RequireAuth";
 import { Login } from "./pages/Login";
@@ -8,6 +8,7 @@ import { BahanPage } from "./pages/BahanPage";
 import { AsesmenPage } from "./pages/AsesmenPage";
 import { MasteryPage } from "./pages/MasteryPage";
 import { SobatPage } from "./pages/SobatPage";
+import { ProfilPage } from "./pages/ProfilPage";
 
 export function App() {
   return (
@@ -62,6 +63,15 @@ export function App() {
             </RequireAuth>
           }
         />
+        <Route
+          path="/profil"
+          element={
+            <RequireAuth>
+              <ProfilPage />
+            </RequireAuth>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AuthProvider>
   );
