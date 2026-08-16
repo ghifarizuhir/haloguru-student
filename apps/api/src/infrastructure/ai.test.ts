@@ -53,4 +53,30 @@ describe("createGeminiProvider", () => {
     await expect(provider.chat({ system: "s", prompt: "p" })).rejects.toThrow();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it("does not retry on 400 (permanent failure)", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({}),
+    });
+    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any, {
+      retries: 2,
+      backoffMs: 1,
+    });
+    await expect(provider.chat({ system: "s", prompt: "p" })).rejects.toThrow("AI request failed (400)");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("throws on empty reply", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: "   " }] } }],
+        usageMetadata: { totalTokenCount: 5 },
+      }),
+    });
+    const provider = createGeminiProvider("k", "gemini-x", fetchMock as any);
+    await expect(provider.chat({ system: "s", prompt: "p" })).rejects.toThrow("AI mengembalikan jawaban kosong.");
+  });
 });

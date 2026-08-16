@@ -43,11 +43,12 @@ export function createGeminiProvider(
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: input.prompt }] }],
         systemInstruction: { parts: [{ text: input.system }] },
-        generationConfig: { temperature: 0.4 },
+        generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
       }),
     });
     if (!res.ok) {
-      if (attemptNo < retries) {
+      const retryable = res.status >= 500 || res.status === 429;
+      if (retryable && attemptNo < retries) {
         await new Promise((r) => setTimeout(r, backoffMs * Math.pow(2, attemptNo)));
         return attempt(input, attemptNo + 1);
       }
@@ -55,6 +56,9 @@ export function createGeminiProvider(
     }
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    if (!text.trim()) {
+      throw new Error("AI mengembalikan jawaban kosong.");
+    }
     const tokens: number = data?.usageMetadata?.totalTokenCount ?? 0;
     return { reply: text, tokens };
   }
