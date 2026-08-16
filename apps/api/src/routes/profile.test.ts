@@ -24,6 +24,10 @@ function testApp() {
     "*",
     createAuthMiddleware({ verifyUser: async () => ({ id: "user-1" }) }),
   );
+  t.use("*", async (c, next) => {
+    c.set("service", { mark: "service" } as any);
+    await next();
+  });
   t.route("/api/profile", profileRoute);
   return t;
 }
@@ -67,7 +71,7 @@ describe("profile router", () => {
       ENV,
     );
     expect(res.status).toBe(200);
-    expect(updateProfile).toHaveBeenCalledWith(expect.anything(), {
+    expect(updateProfile).toHaveBeenCalledWith(expect.anything(), "user-1", {
       nama: "Budi",
     });
   });

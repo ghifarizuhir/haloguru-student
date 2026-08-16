@@ -25,16 +25,21 @@ describe("profile domain", () => {
     expect(p.nama).toBe("");
   });
 
-  it("updates nama via updateUser", async () => {
-    const client = {
+  it("updates nama via service admin updateUserById", async () => {
+    const service = {
       auth: {
-        updateUser: vi.fn().mockResolvedValue({ data: { user: { user_metadata: { nama: "Budi" } } }, error: null }),
+        admin: {
+          updateUserById: vi.fn().mockResolvedValue({
+            data: { user: { user_metadata: { nama: "Budi", avatar_url: null } } },
+            error: null,
+          }),
+        },
       },
     } as any;
-    const p = await updateProfile(client, { nama: "Budi" });
+    const p = await updateProfile(service, "user-1", { nama: "Budi" });
     expect(p.nama).toBe("Budi");
-    expect(client.auth.updateUser).toHaveBeenCalledWith({
-      data: { nama: "Budi", avatar_url: null },
+    expect(service.auth.admin.updateUserById).toHaveBeenCalledWith("user-1", {
+      user_metadata: { nama: "Budi", avatar_url: null },
     });
   });
 });

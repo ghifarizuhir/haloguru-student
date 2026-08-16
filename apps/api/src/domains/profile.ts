@@ -12,13 +12,16 @@ export async function getProfile(client: SupabaseClient) {
   return readProfile(data.user?.user_metadata ?? {});
 }
 
+/** Update profile via the SERVICE-ROLE admin API — user_metadata writes must not
+ *  depend on the caller's session (RLS-scoped clients have none server-side). */
 export async function updateProfile(
-  client: SupabaseClient,
+  service: SupabaseClient,
+  userId: string,
   input: { nama: string; avatar_url?: string | null },
 ) {
   const parsed = profileSchema.parse(input);
-  const { data, error } = await client.auth.updateUser({
-    data: { nama: parsed.nama, avatar_url: parsed.avatar_url ?? null },
+  const { data, error } = await service.auth.admin.updateUserById(userId, {
+    user_metadata: { nama: parsed.nama, avatar_url: parsed.avatar_url ?? null },
   });
   if (error) throw new Error(error.message);
   return readProfile(data.user?.user_metadata ?? {});

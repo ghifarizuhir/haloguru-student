@@ -18,5 +18,5 @@ profileRoute.put("/", async (c) => {
   }
   const parsed = profileSchema.safeParse(body);
   if (!parsed.success) return c.json({ error: "Profil tidak valid." }, 400);
-  return c.json(await updateProfile(c.var.supabase, parsed.data));
+  return c.json(await updateProfile(c.var.service, c.var.userId, parsed.data));
 });
