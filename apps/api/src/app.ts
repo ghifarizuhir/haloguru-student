@@ -5,13 +5,16 @@ import { authMiddleware } from "./middleware/auth.js";
 import { errorMiddleware, errorHandler } from "./middleware/error.js";
 import { healthRoute } from "./routes/health.js";
 import { materiRoute } from "./routes/materi.js";
-import type { SupabaseEnv } from "./infrastructure/supabase.js";
+import { asesmenRoute } from "./routes/asesmen.js";
+import { masteryRoute } from "./routes/mastery.js";
+import { createServiceClient, type SupabaseEnv } from "./infrastructure/supabase.js";
 
 export type AppEnv = {
   Bindings: SupabaseEnv;
   Variables: {
     userId: string;
     supabase: SupabaseClient;
+    service: SupabaseClient;
   };
 };
 
@@ -21,6 +24,12 @@ app.use("/api/*", cors());
 app.onError(errorHandler);
 app.use("/api/*", errorMiddleware);
 app.use("/api/*", authMiddleware);
+app.use("/api/*", async (c, next) => {
+  c.set("service", createServiceClient(c.env));
+  await next();
+});
 
 app.route("/health", healthRoute);
 app.route("/api/materi", materiRoute);
+app.route("/api/asesmen", asesmenRoute);
+app.route("/api/mastery", masteryRoute);
