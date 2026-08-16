@@ -9,25 +9,39 @@ export function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      return;
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setError(error.message);
+        return;
+      }
+      navigate("/");
+    } catch {
+      setError("Gagal masuk. Coba lagi.");
+    } finally {
+      setLoading(false);
     }
-    navigate("/");
   }
 
   async function handleGoogle() {
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
+    if (googleLoading) return;
+    setGoogleLoading(true);
+    try {
+      await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
+    } catch {
+      setError("Gagal membuka Google. Coba lagi.");
+    } finally {
+      setGoogleLoading(false);
+    }
   }
 
   return (
@@ -86,9 +100,10 @@ export function Login() {
       <button
         type="button"
         onClick={handleGoogle}
-        className="rounded-xl border border-line bg-white py-3 font-ui font-extrabold text-ink shadow-sticker transition-transform active:translate-y-0.5"
+        disabled={googleLoading}
+        className="rounded-xl border border-line bg-white py-3 font-ui font-extrabold text-ink shadow-sticker transition-transform active:translate-y-0.5 disabled:opacity-60"
       >
-        Masuk dengan Google
+        {googleLoading ? "Membuka..." : "Masuk dengan Google"}
       </button>
     </motion.div>
   );

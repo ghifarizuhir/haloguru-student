@@ -39,4 +39,18 @@ describe("Login", () => {
       password: "rahasia",
     });
   });
+
+  it("shows error when sign-in fails", async () => {
+    const { supabase } = await import("../lib/supabase");
+    (supabase.auth.signInWithPassword as any).mockResolvedValueOnce({ error: { message: "Invalid login credentials" } });
+    render(
+      <MemoryRouter>
+        <Login />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: "x@y.com" } });
+    fireEvent.change(screen.getByLabelText(/Kata sandi/), { target: { value: "z" } });
+    fireEvent.click(screen.getByRole("button", { name: "Masuk" }));
+    expect(await screen.findByText("Invalid login credentials")).toBeInTheDocument();
+  });
 });
