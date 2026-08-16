@@ -37,10 +37,17 @@ export interface PublicQuestion {
 
 export interface MasteryRow {
   materi_id: string;
+  bab: string;
+  mapel: string;
+  fase: string;
   persen_benar: number;
   band: "kuat" | "cukup" | "perlu_didalami";
   trend: "naik" | "turun" | "stuck";
   attempts: number;
+}
+
+export interface MasteryRowResponse extends MasteryRow {
+  terakhir_dikerjakan?: string;
 }
 
 export interface HistoryRow {

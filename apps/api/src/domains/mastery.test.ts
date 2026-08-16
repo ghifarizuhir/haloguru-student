@@ -44,9 +44,27 @@ describe("buildMasterySnapshot", () => {
 describe("listMastery", () => {
   it("groups snapshots per materi and computes trend", async () => {
     const client = masteryClient([
-      { materi_id: "m1", persen_benar: 50, band: "perlu_didalami", dibuat_at: "2026-01-01" },
-      { materi_id: "m1", persen_benar: 90, band: "kuat", dibuat_at: "2026-01-02" },
-      { materi_id: "m2", persen_benar: 70, band: "cukup", dibuat_at: "2026-01-01" },
+      {
+        materi_id: "m1",
+        persen_benar: 50,
+        band: "perlu_didalami",
+        dibuat_at: "2026-01-01",
+        materi: { bab: "Fluida", mapel: "Fisika", fase: "Fase F" },
+      },
+      {
+        materi_id: "m1",
+        persen_benar: 90,
+        band: "kuat",
+        dibuat_at: "2026-01-02",
+        materi: { bab: "Fluida", mapel: "Fisika", fase: "Fase F" },
+      },
+      {
+        materi_id: "m2",
+        persen_benar: 70,
+        band: "cukup",
+        dibuat_at: "2026-01-01",
+        materi: { bab: "Vektor", mapel: "Fisika", fase: "Fase F" },
+      },
     ]);
     const rows = await listMastery(client, "user-1");
     expect(rows).toHaveLength(2);
@@ -54,6 +72,9 @@ describe("listMastery", () => {
     expect(m1.band).toBe("kuat");
     expect(m1.trend).toBe("naik");
     expect(m1.attempts).toBe(2);
+    expect(m1.bab).toBe("Fluida");
+    expect(m1.mapel).toBe("Fisika");
+    expect(m1.fase).toBe("Fase F");
     const m2 = rows.find((r: any) => r.materi_id === "m2")!;
     expect(m2.trend).toBe("stuck");
   });

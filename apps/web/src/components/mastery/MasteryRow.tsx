@@ -13,9 +13,12 @@ export function MasteryRow({ row }: { row: Row }) {
   return (
     <div className="mb-3 rounded-2xl border border-line bg-white/70 p-3 shadow-sticker">
       <div className="flex items-center justify-between">
-        <span className="font-reading text-2xl font-semibold italic text-accent">
-          {String(row.materi_id.slice(0, 4)).toUpperCase()}
-        </span>
+        <div className="min-w-0">
+          <p className="truncate font-ui text-sm font-extrabold">{row.bab}</p>
+          <p className="text-xs font-semibold text-ink-soft">
+            {row.mapel} · {row.fase}
+          </p>
+        </div>
         <Badge tone={row.band}>{BAND_LABEL[row.band]}</Badge>
       </div>
 
@@ -24,6 +27,11 @@ export function MasteryRow({ row }: { row: Row }) {
           initial={{ width: 0 }}
           animate={{ width: `${row.persen_benar}%` }}
           transition={{ duration: 0.6, ease: "easeOut" }}
+          role="progressbar"
+          aria-valuenow={row.persen_benar}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Penguasaan ${row.bab}`}
           className={`h-full rounded-full ${
             row.band === "kuat"
               ? "bg-teal"

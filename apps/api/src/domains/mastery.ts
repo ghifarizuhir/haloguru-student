@@ -28,6 +28,9 @@ export async function buildMasterySnapshot(
 
 export interface MasteryRow {
   materi_id: string;
+  bab: string;
+  mapel: string;
+  fase: string;
   persen_benar: number;
   band: MasteryBand;
   trend: "naik" | "turun" | "stuck";
@@ -38,15 +41,25 @@ export interface MasteryRow {
 export async function listMastery(client: SupabaseClient, userId: string): Promise<MasteryRow[]> {
   const { data, error } = await client
     .from("mastery_snapshot")
-    .select("id, materi_id, persen_benar, band, dibuat_at")
+    .select("id, materi_id, persen_benar, band, dibuat_at, materi(bab, mapel, fase)")
     .eq("user_id", userId)
     .order("dibuat_at", { ascending: true });
   if (error) throw new Error(error.message);
 
-  const byMateri = new Map<string, { persen: number; band: MasteryBand; dibuat: string }[]>();
-  for (const row of data ?? []) {
+  const byMateri = new Map<
+    string,
+    { persen: number; band: MasteryBand; dibuat: string; bab: string; mapel: string; fase: string }[]
+  >();
+  for (const row of (data ?? []) as any[]) {
     const arr = byMateri.get(row.materi_id) ?? [];
-    arr.push({ persen: Number(row.persen_benar), band: row.band as MasteryBand, dibuat: row.dibuat_at });
+    arr.push({
+      persen: Number(row.persen_benar),
+      band: row.band as MasteryBand,
+      dibuat: row.dibuat_at,
+      bab: row.materi?.bab ?? "",
+      mapel: row.materi?.mapel ?? "",
+      fase: row.materi?.fase ?? "",
+    });
     byMateri.set(row.materi_id, arr);
   }
 
@@ -59,6 +72,9 @@ export async function listMastery(client: SupabaseClient, userId: string): Promi
     if (prev && latest.persen < prev.persen) trend = "turun";
     result.push({
       materi_id: materiId,
+      bab: latest.bab,
+      mapel: latest.mapel,
+      fase: latest.fase,
       persen_benar: latest.persen,
       band: latest.band,
       trend,
