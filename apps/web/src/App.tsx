@@ -3,6 +3,8 @@ import { AuthProvider } from "./context/AuthContext";
 import { RequireAuth } from "./components/auth/RequireAuth";
 import { Login } from "./pages/Login";
 import { Beranda } from "./pages/Beranda";
+import { MateriPage } from "./pages/MateriPage";
+import { BahanPage } from "./pages/BahanPage";
 
 export function App() {
   return (
@@ -14,6 +16,22 @@ export function App() {
           element={
             <RequireAuth>
               <Beranda />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/materi/:id"
+          element={
+            <RequireAuth>
+              <MateriPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/materi/:id/bahan/:bahanId"
+          element={
+            <RequireAuth>
+              <BahanPage />
             </RequireAuth>
           }
         />
