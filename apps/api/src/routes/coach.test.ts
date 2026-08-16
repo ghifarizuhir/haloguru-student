@@ -18,17 +18,35 @@ vi.mock("../infrastructure/supabase.js", () => ({
   createScopedClient: vi.fn(() => dbChain()),
 }));
 
-const { dbChain } = vi.hoisted(() => ({
-  dbChain: () => ({
-    from: vi.fn().mockReturnThis(),
-    insert: vi.fn().mockReturnThis(),
-    select: vi.fn().mockReturnThis(),
-    single: vi.fn().mockResolvedValue({ data: { id: "pc-1" }, error: null }),
-    update: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    order: vi.fn().mockReturnThis(),
-  }),
-}));
+const { dbChain, setMaybeSingleData, clearChains, lastChain } = vi.hoisted(() => {
+  const chains: any[] = [];
+  let maybeSingleData: { token_terpakai: number } | null = { token_terpakai: 40 };
+  return {
+    dbChain: () => {
+      const chain = {
+        from: vi.fn().mockReturnThis(),
+        insert: vi.fn().mockReturnThis(),
+        select: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: { id: "pc-1" }, error: null }),
+        maybeSingle: vi.fn().mockImplementation(() =>
+          Promise.resolve({ data: maybeSingleData, error: null }),
+        ),
+        update: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        order: vi.fn().mockReturnThis(),
+      };
+      chains.push(chain);
+      return chain;
+    },
+    setMaybeSingleData: (data: { token_terpakai: number } | null) => {
+      maybeSingleData = data;
+    },
+    clearChains: () => {
+      chains.length = 0;
+    },
+    lastChain: () => chains[chains.length - 1],
+  };
+});
 
 const TEST_ENV = {
   SUPABASE_URL: "x",
@@ -56,6 +74,8 @@ function testApp() {
 describe("coach router", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clearChains();
+    setMaybeSingleData({ token_terpakai: 40 });
   });
 
   it("rejects empty message", async () => {
@@ -138,6 +158,56 @@ describe("coach router", () => {
     expect(coachReply).toHaveBeenCalledWith(expect.anything(), {
       pertanyaan: "Halo lagi",
       konteks: { label: "", content: "" },
+    });
+  });
+
+  it("returns 404 for foreign conversation", async () => {
+    setMaybeSingleData(null);
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Halo", percakapan_id: "foreign-1" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Percakapan tidak ditemukan." });
+  });
+
+  it("returns friendly message when AI fails", async () => {
+    (coachReply as any).mockRejectedValueOnce(new Error("AI down"));
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Halo" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "Sobat belum bisa menjawab. Coba lagi." });
+  });
+
+  it("accumulates token_terpakai on update", async () => {
+    setMaybeSingleData({ token_terpakai: 40 });
+    const res = await testApp().request(
+      "/api/coach",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer x", "Content-Type": "application/json" },
+        body: JSON.stringify({ pertanyaan: "Halo lagi", percakapan_id: "pc-9" }),
+      },
+      TEST_ENV,
+    );
+    expect(res.status).toBe(200);
+    const chain = lastChain();
+    expect(chain.maybeSingle).toHaveBeenCalled();
+    expect(chain.update).toHaveBeenCalledWith({
+      pesan: expect.any(Array),
+      token_terpakai: 50,
     });
   });
 });

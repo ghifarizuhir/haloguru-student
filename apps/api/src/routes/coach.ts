@@ -24,10 +24,18 @@ coachRoute.post("/", async (c) => {
 
   const model = c.env.GEMINI_MODEL ?? "gemini-2.5-flash";
   const provider = createGeminiProvider(c.env.GEMINI_API_KEY, model);
-  const { reply, tokens } = await coachReply(provider, {
-    pertanyaan,
-    konteks: konteks ?? { label: "", content: "" },
-  });
+  let reply: string;
+  let tokens: number;
+  try {
+    const out = await coachReply(provider, {
+      pertanyaan,
+      konteks: konteks ?? { label: "", content: "" },
+    });
+    reply = out.reply;
+    tokens = out.tokens;
+  } catch {
+    return c.json({ error: "Sobat belum bisa menjawab. Coba lagi." }, 502);
+  }
 
   // Persist conversation via service client (RLS has owner-insert only).
   const service = c.var.service;
@@ -37,9 +45,20 @@ coachRoute.post("/", async (c) => {
   ];
   let percakapanId = percakapan_id;
   if (percakapanId) {
+    const { data: existing, error: readErr } = await service
+      .from("coach_riwayat")
+      .select("token_terpakai")
+      .eq("id", percakapanId)
+      .eq("user_id", c.var.userId)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!existing) {
+      return c.json({ error: "Percakapan tidak ditemukan." }, 404);
+    }
+    const prevTokens = Number(existing.token_terpakai ?? 0);
     const { error: updErr } = await service
       .from("coach_riwayat")
-      .update({ pesan, token_terpakai: tokens })
+      .update({ pesan, token_terpakai: prevTokens + tokens })
       .eq("id", percakapanId)
       .eq("user_id", c.var.userId);
     if (updErr) throw new Error(updErr.message);
