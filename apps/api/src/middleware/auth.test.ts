@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createAuthMiddleware } from "./auth.js";
 
 vi.mock("../infrastructure/supabase.js", () => ({
-  createScopedClient: vi.fn(() => ({ mark: "scoped" })),
+  createScopedClient: vi.fn(() => ({ mark: "scoped", auth: { setSession: vi.fn().mockResolvedValue({ error: null }) } })),
 }));
 
 function makeEnv() {

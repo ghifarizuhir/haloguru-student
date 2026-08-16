@@ -26,8 +26,13 @@ export function createAuthMiddleware(deps: AuthDeps) {
     if (!user) {
       return c.json({ error: "Tidak terautentikasi." }, 401);
     }
+    const scoped = createScopedClient(c.env, token);
+    // Populate the in-memory auth session so client.auth.updateUser() (profile
+    // updates) works — the global Authorization header covers REST (RLS) but not
+    // GoTrue's session-based auth methods.
+    await scoped.auth.setSession({ access_token: token, refresh_token: "" });
     c.set("userId", user.id);
-    c.set("supabase", createScopedClient(c.env, token));
+    c.set("supabase", scoped);
     await next();
   });
 }

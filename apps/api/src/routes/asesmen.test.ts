@@ -15,7 +15,7 @@ vi.mock("../domains/mastery.js", () => ({
 }));
 
 vi.mock("../infrastructure/supabase.js", () => ({
-  createScopedClient: vi.fn(() => ({ mark: "scoped" })),
+  createScopedClient: vi.fn(() => ({ mark: "scoped", auth: { setSession: vi.fn().mockResolvedValue({ error: null }) } })),
 }));
 
 import { serveAsesmen, submitAsesmen } from "../domains/asesmen.js";

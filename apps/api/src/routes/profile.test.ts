@@ -11,7 +11,7 @@ vi.mock("../domains/profile.js", () => ({
 }));
 
 vi.mock("../infrastructure/supabase.js", () => ({
-  createScopedClient: vi.fn(() => ({ mark: "scoped" })),
+  createScopedClient: vi.fn(() => ({ mark: "scoped", auth: { setSession: vi.fn().mockResolvedValue({ error: null }) } })),
 }));
 
 import { getProfile, updateProfile } from "../domains/profile.js";

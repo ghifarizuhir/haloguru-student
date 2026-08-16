@@ -15,7 +15,10 @@ vi.mock("../infrastructure/ai.js", () => ({
 }));
 
 vi.mock("../infrastructure/supabase.js", () => ({
-  createScopedClient: vi.fn(() => dbChain()),
+  createScopedClient: vi.fn(() => ({
+    ...dbChain(),
+    auth: { setSession: vi.fn().mockResolvedValue({ error: null }) },
+  })),
 }));
 
 const { dbChain, setMaybeSingleData, clearChains, lastChain } = vi.hoisted(() => {

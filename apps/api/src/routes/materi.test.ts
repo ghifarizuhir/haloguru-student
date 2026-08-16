@@ -17,7 +17,7 @@ vi.mock("../domains/materi.js", () => ({
 }));
 
 vi.mock("../infrastructure/supabase.js", () => ({
-  createScopedClient: vi.fn(() => ({ mark: "scoped" })),
+  createScopedClient: vi.fn(() => ({ mark: "scoped", auth: { setSession: vi.fn().mockResolvedValue({ error: null }) } })),
 }));
 
 function testApp() {
