@@ -58,4 +58,42 @@ describe("manifest builder", () => {
     expect(manifest.filter((m) => m.bahan.length > 0)).toHaveLength(52);
     expect(manifest.filter((m) => m.bank_soal_file)).toHaveLength(39);
   });
+
+  it("keeps exactly one canonical bahan per (slug, urutan) across the real tree", () => {
+    const manifest = buildManifest();
+    const seen = new Set<string>();
+    const dups: string[] = [];
+    for (const m of manifest) {
+      for (const b of m.bahan) {
+        const key = `${m.slug}|${b.urutan}`;
+        if (seen.has(key)) dups.push(key);
+        seen.add(key);
+      }
+    }
+    expect(dups).toEqual([]);
+  });
+
+  it("resolves the trigonometri collision to the canonical 7 sub-bahan", () => {
+    const manifest = buildManifest();
+    const trig = manifest.find((m) => m.slug === "matematika-trigonometri-fase-e");
+    expect(trig).toBeDefined();
+    expect(trig!.bahan.map((b) => b.urutan)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(trig!.bahan.every((b) => b.file.includes("matematika-trigonometri-fase-e-"))).toBe(true);
+  });
+
+  it("drops the flat parent when canonical sub-bahan parts exist", () => {
+    const manifest = buildManifest();
+    const spldv = manifest.find(
+      (m) => m.slug === "matematika-sistem-persamaan-pertidaksamaan-linear-fase-e",
+    );
+    expect(spldv).toBeDefined();
+    expect(spldv!.bahan.map((b) => b.urutan)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it("keeps the flat parent when it is the only bahan file for a modul", () => {
+    const manifest = buildManifest();
+    const aritmetika = manifest.find((m) => m.slug === "matematika-aritmetika-sosial-fase-d");
+    expect(aritmetika).toBeDefined();
+    expect(aritmetika!.bahan.map((b) => b.urutan)).toEqual([0]);
+  });
 });

@@ -63,6 +63,26 @@ function walkMds(dir: string): string[] {
   return out;
 }
 
+// One canonical file per (slug, part).
+function dedupeBahanFiles(files: string[], slug: string): string[] {
+  const byPart = new Map<number, string[]>();
+  for (const f of files) {
+    const { part } = slugFromPath(f);
+    const list = byPart.get(part) ?? [];
+    list.push(f);
+    byPart.set(part, list);
+  }
+  const hasSubParts = [...byPart.keys()].some((part) => part > 0);
+  const deduped: string[] = [];
+  for (const [part, candidates] of [...byPart.entries()].sort((a, b) => a[0] - b[0])) {
+    if (part === 0 && hasSubParts) continue;
+    const conforming = candidates.filter((f) => slugFromPath(f).slug === slug);
+    const chosen = (conforming.length > 0 ? conforming : candidates).sort()[0];
+    deduped.push(chosen);
+  }
+  return deduped;
+}
+
 export function buildManifest(): ManifestMateri[] {
   const result: ManifestMateri[] = [];
 
@@ -79,14 +99,15 @@ export function buildManifest(): ManifestMateri[] {
 
       // bahan ajar: sub-bahan parts under bahan/<mapel>/<fase>/<slug>/ plus flat
       // parent files bahan/<mapel>/<fase>/<slug>.md (matematika fase-d layout)
-      const bahanFiles = walkMds(bahanRoot)
-        .filter((f) => {
+      const bahanFiles = dedupeBahanFiles(
+        walkMds(bahanRoot).filter((f) => {
           const parts = f.split(/[/\\]/);
           const parentDir = parts.slice(-2)[0];
           const stem = parts.pop()!.replace(/\.md$/, "");
           return parentDir === slug || stem === slug;
-        })
-        .sort();
+        }),
+        slug,
+      );
       const bahan: ManifestBahan[] = bahanFiles.map((bFile) => {
         const { part } = slugFromPath(bFile);
         const bRaw = readFileSync(bFile, "utf-8");

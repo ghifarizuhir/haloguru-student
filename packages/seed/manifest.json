@@ -9,13 +9,6 @@
     "bahan": [
       {
         "slug": "fisika-arus-bolak-balik-fase-f",
-        "part": 0,
-        "part_title": "Arus Bolak-Balik (AC)",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-arus-bolak-balik-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-arus-bolak-balik-fase-f",
         "part": 1,
         "part_title": "Pengertian Arus Bolak-Balik",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-arus-bolak-balik-fase-f/fisika-arus-bolak-balik-fase-f-01-pengertian-arus-bolak-balik.md",
@@ -67,13 +60,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-dinamika-hukum-newton-fase-f.md",
     "urutan": 2,
     "bahan": [
-      {
-        "slug": "fisika-dinamika-hukum-newton-fase-f",
-        "part": 0,
-        "part_title": "Dinamika Gerak: Hukum Newton dan Gravitasi",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-dinamika-hukum-newton-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-dinamika-hukum-newton-fase-f",
         "part": 1,
@@ -129,13 +115,6 @@
     "bahan": [
       {
         "slug": "fisika-dinamika-rotasi-kesetimbangan-fase-f",
-        "part": 0,
-        "part_title": "Dinamika Rotasi dan Kesetimbangan Benda Tegar",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-dinamika-rotasi-kesetimbangan-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-dinamika-rotasi-kesetimbangan-fase-f",
         "part": 1,
         "part_title": "Torsi (Momen Gaya): Penyebab Benda Berputar",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-dinamika-rotasi-kesetimbangan-fase-f/fisika-dinamika-rotasi-kesetimbangan-fase-f-01-torsi-momen-gaya.md",
@@ -187,13 +166,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-elastisitas-gerak-harmonik-fase-f.md",
     "urutan": 4,
     "bahan": [
-      {
-        "slug": "fisika-elastisitas-gerak-harmonik-fase-f",
-        "part": 0,
-        "part_title": "Elastisitas dan Gerak Harmonik Sederhana",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-elastisitas-gerak-harmonik-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-elastisitas-gerak-harmonik-fase-f",
         "part": 1,
@@ -249,13 +221,6 @@
     "bahan": [
       {
         "slug": "fisika-fisika-inti-radioaktivitas-fase-f",
-        "part": 0,
-        "part_title": "Fisika Inti dan Radioaktivitas",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-fisika-inti-radioaktivitas-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-fisika-inti-radioaktivitas-fase-f",
         "part": 1,
         "part_title": "Struktur Inti Atom",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-fisika-inti-radioaktivitas-fase-f/fisika-fisika-inti-radioaktivitas-fase-f-01-struktur-inti-atom.md",
@@ -307,13 +272,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-fluida-statis-dinamis-fase-f.md",
     "urutan": 6,
     "bahan": [
-      {
-        "slug": "fisika-fluida-statis-dinamis-fase-f",
-        "part": 0,
-        "part_title": "Fluida Statis dan Dinamis",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-fluida-statis-dinamis-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-fluida-statis-dinamis-fase-f",
         "part": 1,
@@ -369,13 +327,6 @@
     "bahan": [
       {
         "slug": "fisika-gejala-kuantum-fase-f",
-        "part": 0,
-        "part_title": "Gejala Kuantum",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-gejala-kuantum-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-gejala-kuantum-fase-f",
         "part": 1,
         "part_title": "Radiasi Benda Hitam",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-gejala-kuantum-fase-f/fisika-gejala-kuantum-fase-f-01-radiasi-benda-hitam.md",
@@ -427,13 +378,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-gelombang-bunyi-cahaya-fase-f.md",
     "urutan": 8,
     "bahan": [
-      {
-        "slug": "fisika-gelombang-bunyi-cahaya-fase-f",
-        "part": 0,
-        "part_title": "Gelombang, Bunyi, dan Cahaya (Optik)",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-gelombang-bunyi-cahaya-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-gelombang-bunyi-cahaya-fase-f",
         "part": 1,
@@ -489,13 +433,6 @@
     "bahan": [
       {
         "slug": "fisika-gelombang-elektromagnetik-fase-f",
-        "part": 0,
-        "part_title": "Gelombang Elektromagnetik",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-gelombang-elektromagnetik-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-gelombang-elektromagnetik-fase-f",
         "part": 1,
         "part_title": "Hipotesis Maxwell dan Asal-Usul Gelombang EM",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-gelombang-elektromagnetik-fase-f/fisika-gelombang-elektromagnetik-fase-f-01-hipotesis-maxwell.md",
@@ -533,13 +470,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-kemagnetan-induksi-elektromagnetik-fase-f.md",
     "urutan": 10,
     "bahan": [
-      {
-        "slug": "fisika-kemagnetan-induksi-elektromagnetik-fase-f",
-        "part": 0,
-        "part_title": "Kemagnetan dan Induksi Elektromagnetik",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-kemagnetan-induksi-elektromagnetik-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-kemagnetan-induksi-elektromagnetik-fase-f",
         "part": 1,
@@ -595,13 +525,6 @@
     "bahan": [
       {
         "slug": "fisika-listrik-arus-searah-fase-f",
-        "part": 0,
-        "part_title": "Listrik Arus Searah (DC)",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-listrik-arus-searah-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-listrik-arus-searah-fase-f",
         "part": 1,
         "part_title": "Arus Listrik",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-listrik-arus-searah-fase-f/fisika-listrik-arus-searah-fase-f-01-arus-listrik.md",
@@ -653,13 +576,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-listrik-statis-fase-f.md",
     "urutan": 12,
     "bahan": [
-      {
-        "slug": "fisika-listrik-statis-fase-f",
-        "part": 0,
-        "part_title": "Listrik Statis (Elektrostatika)",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-listrik-statis-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-listrik-statis-fase-f",
         "part": 1,
@@ -715,13 +631,6 @@
     "bahan": [
       {
         "slug": "fisika-momentum-impuls-fase-f",
-        "part": 0,
-        "part_title": "Momentum dan Impuls",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-momentum-impuls-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-momentum-impuls-fase-f",
         "part": 1,
         "part_title": "Momentum",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-momentum-impuls-fase-f/fisika-momentum-impuls-fase-f-01-momentum.md",
@@ -775,13 +684,6 @@
     "bahan": [
       {
         "slug": "fisika-relativitas-khusus-fase-f",
-        "part": 0,
-        "part_title": "Relativitas Khusus",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-relativitas-khusus-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-relativitas-khusus-fase-f",
         "part": 1,
         "part_title": "Landasan dan Dua Postulat Einstein",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-relativitas-khusus-fase-f/fisika-relativitas-khusus-fase-f-01-landasan-dan-postulat-einstein.md",
@@ -833,13 +735,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-suhu-kalor-termodinamika-fase-f.md",
     "urutan": 15,
     "bahan": [
-      {
-        "slug": "fisika-suhu-kalor-termodinamika-fase-f",
-        "part": 0,
-        "part_title": "Suhu, Kalor, dan Termodinamika",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-suhu-kalor-termodinamika-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-suhu-kalor-termodinamika-fase-f",
         "part": 1,
@@ -916,13 +811,6 @@
     "bahan": [
       {
         "slug": "fisika-usaha-energi-daya-fase-f",
-        "part": 0,
-        "part_title": "Usaha, Energi, dan Daya",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-usaha-energi-daya-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "fisika-usaha-energi-daya-fase-f",
         "part": 1,
         "part_title": "Usaha oleh Gaya Konstan",
         "file": "content/bahan_ajar/fisika/fase-f/fisika-usaha-energi-daya-fase-f/fisika-usaha-energi-daya-fase-f-01-usaha-gaya-konstan.md",
@@ -974,13 +862,6 @@
     "file": "content/modul_ajar/fisika/fase-f/fisika-vektor-kinematika-fase-f.md",
     "urutan": 17,
     "bahan": [
-      {
-        "slug": "fisika-vektor-kinematika-fase-f",
-        "part": 0,
-        "part_title": "Vektor dan Kinematika Gerak",
-        "file": "content/bahan_ajar/fisika/fase-f/fisika-vektor-kinematika-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "fisika-vektor-kinematika-fase-f",
         "part": 1,
@@ -1353,13 +1234,6 @@
     "bahan": [
       {
         "slug": "matematika-barisan-deret-fase-e",
-        "part": 0,
-        "part_title": "Barisan dan Deret",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-barisan-deret-fase-e.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-barisan-deret-fase-e",
         "part": 1,
         "part_title": "Pola Bilangan, Barisan, dan Deret",
         "file": "content/bahan_ajar/matematika/fase-e/matematika-barisan-deret-fase-e/matematika-barisan-deret-fase-e-01-pola-bilangan-barisan-dan-deret.md",
@@ -1420,13 +1294,6 @@
     "bahan": [
       {
         "slug": "matematika-eksponen-logaritma-fase-e",
-        "part": 0,
-        "part_title": "Eksponen dan Logaritma",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-eksponen-logaritma-fase-e.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-eksponen-logaritma-fase-e",
         "part": 1,
         "part_title": "Sifat-sifat Eksponen: Asal-usul, Pemahaman Mendalam, dan Penerapan Strategis",
         "file": "content/bahan_ajar/matematika/fase-e/matematika-eksponen-logaritma-fase-e/matematika-eksponen-logaritma-fase-e-01-sifat-sifat-eksponen-asal-usul-pemahaman-mendalam-dan-penerapan-strategis.md",
@@ -1471,13 +1338,6 @@
     "file": "content/modul_ajar/matematika/fase-e/matematika-fungsi-kuadrat-fase-e.md",
     "urutan": 21,
     "bahan": [
-      {
-        "slug": "matematika-fungsi-kuadrat-fase-e",
-        "part": 0,
-        "part_title": "Fungsi Kuadrat",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-fungsi-kuadrat-fase-e.md",
-        "urutan": 0
-      },
       {
         "slug": "matematika-fungsi-kuadrat-fase-e",
         "part": 1,
@@ -1531,13 +1391,6 @@
     "file": "content/modul_ajar/matematika/fase-e/matematika-peluang-fase-e.md",
     "urutan": 22,
     "bahan": [
-      {
-        "slug": "matematika-peluang-fase-e",
-        "part": 0,
-        "part_title": "Peluang",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-peluang-fase-e.md",
-        "urutan": 0
-      },
       {
         "slug": "matematika-peluang-fase-e",
         "part": 1,
@@ -1600,13 +1453,6 @@
     "bahan": [
       {
         "slug": "matematika-sistem-persamaan-pertidaksamaan-linear-fase-e",
-        "part": 0,
-        "part_title": "Sistem Persamaan dan Pertidaksamaan Linear",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-sistem-persamaan-pertidaksamaan-linear-fase-e.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-sistem-persamaan-pertidaksamaan-linear-fase-e",
         "part": 1,
         "part_title": "Memahami Sistem Persamaan Linear Dua Variabel (SPLDV)",
         "file": "content/bahan_ajar/matematika/fase-e/matematika-sistem-persamaan-pertidaksamaan-linear-fase-e/matematika-sistem-persamaan-pertidaksamaan-linear-fase-e-01-memahami-sistem-persamaan-linear-dua-variabel-spldv.md",
@@ -1667,13 +1513,6 @@
     "bahan": [
       {
         "slug": "matematika-statistika-fase-e",
-        "part": 0,
-        "part_title": "Statistika",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-statistika-fase-e.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-statistika-fase-e",
         "part": 1,
         "part_title": "Penyajian Data",
         "file": "content/bahan_ajar/matematika/fase-e/matematika-statistika-fase-e/matematika-statistika-fase-e-01-penyajian-data.md",
@@ -1727,13 +1566,6 @@
     "bahan": [
       {
         "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Trigonometri",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
         "part": 1,
         "part_title": "Perbandingan Trigonometri pada Segitiga Siku-siku",
         "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/matematika-trigonometri-fase-e-01-perbandingan-trigonometri-pada-segitiga-siku-siku.md",
@@ -1780,55 +1612,6 @@
         "part_title": "Luas Segitiga dan Pemodelan Sudut Elevasi/Depresi",
         "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/matematika-trigonometri-fase-e-07-luas-segitiga-dan-pemodelan-sudut-elevasidepresi.md",
         "urutan": 7
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Perbandingan Trigonometri pada Segitiga Siku-siku",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-01.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Sudut Istimewa dan Pola Nilainya",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-02.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Tanda dan Nilai Perbandingan di Keempat Kuadran",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-03.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Identitas Trigonometri dan Pembuktian",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-04.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Aturan Sinus dan Aplikasinya pada Segitiga Sembarang",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-05.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Aturan Cosinus sebagai Perluasan Pythagoras",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-06.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-trigonometri-fase-e",
-        "part": 0,
-        "part_title": "Luas Segitiga dan Pemodelan Sudut Elevasi/Depresi",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-trigonometri-fase-e/trigonometri-sub-07.md",
-        "urutan": 0
       }
     ],
     "bank_soal_file": "content/bank_soal/matematika/fase-e/matematika-trigonometri-fase-e.md"
@@ -1841,13 +1624,6 @@
     "file": "content/modul_ajar/matematika/fase-e/matematika-vektor-fase-e.md",
     "urutan": 26,
     "bahan": [
-      {
-        "slug": "matematika-vektor-fase-e",
-        "part": 0,
-        "part_title": "Vektor pada Bidang",
-        "file": "content/bahan_ajar/matematika/fase-e/matematika-vektor-fase-e.md",
-        "urutan": 0
-      },
       {
         "slug": "matematika-vektor-fase-e",
         "part": 1,
@@ -1903,13 +1679,6 @@
     "bahan": [
       {
         "slug": "matematika-distribusi-peluang-fase-f",
-        "part": 0,
-        "part_title": "Distribusi Peluang (Binomial & Normal)",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-distribusi-peluang-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-distribusi-peluang-fase-f",
         "part": 1,
         "part_title": "Variabel Acak: Membedakan Diskrit dan Kontinu",
         "file": "content/bahan_ajar/matematika/fase-f/matematika-distribusi-peluang-fase-f/matematika-distribusi-peluang-fase-f-01-variabel-acak-membedakan-diskrit-dan-kontinu.md",
@@ -1963,13 +1732,6 @@
     "bahan": [
       {
         "slug": "matematika-integral-fase-f",
-        "part": 0,
-        "part_title": "Integral",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-integral-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-integral-fase-f",
         "part": 1,
         "part_title": "Integral Tak Tentu dan Konstanta Integrasi",
         "file": "content/bahan_ajar/matematika/fase-f/matematika-integral-fase-f/matematika-integral-fase-f-01-integral-tak-tentu-dan-konstanta-integrasi.md",
@@ -2021,13 +1783,6 @@
     "file": "content/modul_ajar/matematika/fase-f/matematika-komposisi-fungsi-invers-fase-f.md",
     "urutan": 29,
     "bahan": [
-      {
-        "slug": "matematika-komposisi-fungsi-invers-fase-f",
-        "part": 0,
-        "part_title": "Komposisi Fungsi dan Fungsi Invers",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-komposisi-fungsi-invers-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "matematika-komposisi-fungsi-invers-fase-f",
         "part": 1,
@@ -2090,13 +1845,6 @@
     "bahan": [
       {
         "slug": "matematika-limit-fungsi-fase-f",
-        "part": 0,
-        "part_title": "Limit Fungsi",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-limit-fungsi-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-limit-fungsi-fase-f",
         "part": 1,
         "part_title": "Konsep Limit Fungsi, Limit Kiri-Kanan, dan Perbedaan dengan Nilai Fungsi",
         "file": "content/bahan_ajar/matematika/fase-f/matematika-limit-fungsi-fase-f/matematika-limit-fungsi-fase-f-01-konsep-limit-fungsi-limit-kiri-kanan-dan-perbedaan-dengan-nilai-fungsi.md",
@@ -2148,13 +1896,6 @@
     "file": "content/modul_ajar/matematika/fase-f/matematika-lingkaran-fase-f.md",
     "urutan": 31,
     "bahan": [
-      {
-        "slug": "matematika-lingkaran-fase-f",
-        "part": 0,
-        "part_title": "Lingkaran",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-lingkaran-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "matematika-lingkaran-fase-f",
         "part": 1,
@@ -2217,13 +1958,6 @@
     "bahan": [
       {
         "slug": "matematika-matriks-transformasi-fase-f",
-        "part": 0,
-        "part_title": "Matriks dan Transformasi Geometri",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-matriks-transformasi-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-matriks-transformasi-fase-f",
         "part": 1,
         "part_title": "Definisi, Ordo, dan Jenis-jenis Matriks",
         "file": "content/bahan_ajar/matematika/fase-f/matematika-matriks-transformasi-fase-f/matematika-matriks-transformasi-fase-f-01-definisi-ordo-dan-jenis-jenis-matriks.md",
@@ -2284,13 +2018,6 @@
     "bahan": [
       {
         "slug": "matematika-polinomial-fase-f",
-        "part": 0,
-        "part_title": "Polinomial (Suku Banyak)",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-polinomial-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-polinomial-fase-f",
         "part": 1,
         "part_title": "Operasi Polinomial - Penjumlahan, Pengurangan, dan Perkalian",
         "file": "content/bahan_ajar/matematika/fase-f/matematika-polinomial-fase-f/matematika-polinomial-fase-f-01-operasi-polinomial-penjumlahan-pengurangan-dan-perkalian.md",
@@ -2337,13 +2064,6 @@
     "bahan": [
       {
         "slug": "matematika-statistika-inferensial-fase-f",
-        "part": 0,
-        "part_title": "Statistika Inferensial",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-statistika-inferensial-fase-f.md",
-        "urutan": 0
-      },
-      {
-        "slug": "matematika-statistika-inferensial-fase-f",
         "part": 1,
         "part_title": "Populasi, Sampel, dan Teknik Sampling",
         "file": "content/bahan_ajar/matematika/fase-f/matematika-statistika-inferensial-fase-f/matematika-statistika-inferensial-fase-f-01-populasi-sampel-sampling.md",
@@ -2388,13 +2108,6 @@
     "file": "content/modul_ajar/matematika/fase-f/matematika-turunan-fase-f.md",
     "urutan": 35,
     "bahan": [
-      {
-        "slug": "matematika-turunan-fase-f",
-        "part": 0,
-        "part_title": "Turunan (Diferensial)",
-        "file": "content/bahan_ajar/matematika/fase-f/matematika-turunan-fase-f.md",
-        "urutan": 0
-      },
       {
         "slug": "matematika-turunan-fase-f",
         "part": 1,
