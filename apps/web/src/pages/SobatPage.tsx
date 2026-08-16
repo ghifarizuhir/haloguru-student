@@ -45,10 +45,12 @@ export function SobatPage() {
       last[1].peran === "sobat" &&
       last[1].isi === sync.reply
     ) {
-      setLokal([]);
-      setSync(null);
+      if (lokal.length <= 2) {
+        setLokal([]);
+        setSync(null);
+      }
     }
-  }, [percakapan, sync]);
+  }, [percakapan, sync, lokal]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });

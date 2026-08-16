@@ -13,7 +13,7 @@ export function AsesmenPage() {
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [result, setResult] = useState<{ score: number; max_score: number } | null>(null);
 
-  if (error && /sudah dikerjakan/i.test(error.message)) {
+  if (!result && error && /sudah dikerjakan/i.test(error.message)) {
     return (
       <AppShell title="Asesmen">
         <div className="py-16 text-center">
