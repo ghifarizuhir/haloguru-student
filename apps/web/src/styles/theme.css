@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --font-ui: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-reading: "Fraunces", ui-serif, Georgia, serif;
+
+  --color-paper: #faf6ef;
+  --color-paper-2: #f1eae0;
+  --color-ink: #241d19;
+  --color-ink-soft: #6b5f55;
+  --color-accent: #e85d3d;
+  --color-accent-dark: #c94f3d;
+  --color-teal: #1f7a6d;
+  --color-amber: #c9922b;
+  --color-line: #e5dcce;
+
+  --shadow-sticker: 0 2px 0 rgba(36, 29, 25, 0.12);
+  --shadow-sticker-lg: 0 4px 0 rgba(36, 29, 25, 0.14);
+}
